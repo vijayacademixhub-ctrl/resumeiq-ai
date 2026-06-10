@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0F19" />
+  <title>ResumeIQ | AI Resume & Job Description Analyzer</title>
+  <meta name="description" content="ResumeIQ is a privacy-first resume intelligence platform. Compare your resume to any job description to reveal skill gaps, issues, missing keywords, a transparent match score, and prioritized fixes — analyzed locally in your browser." />
+  <meta name="keywords" content="Resume Analyzer, ATS, Resume Optimization, Job Description Analysis, Skill Gap, Resume Keywords, Career Intelligence" />
+  <meta property="og:title" content="ResumeIQ | AI Resume & Job Description Analyzer" />
+  <meta property="og:description" content="Analyze. Optimize. Get Noticed. Reveal skill gaps and get prioritized fixes in seconds — privately." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%234F46E5'/><stop offset='1' stop-color='%237C3AED'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M32 24h24l14 14v34a4 4 0 0 1-4 4H32a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4z' fill='white' opacity='.95'/><path d='M56 24v14h14' fill='none' stroke='%234F46E5' stroke-width='3'/><path d='M40 50l5 6 5-9 5 12' fill='none' stroke='%237C3AED' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/><path d='M66 34l1.5 4 4 1.5-4 1.5L66 45l-1.5-4-4-1.5 4-1.5z' fill='%23F59E0B'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#analyze" class="skip-link">Skip to analyzer</a>
+
+  <!-- ===== Navigation ===== -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="ResumeIQ home">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect width="40" height="40" rx="11" fill="url(#brandGrad)"/>
+            <path d="M13 10h10l5 5v13a1.6 1.6 0 0 1-1.6 1.6H13A1.6 1.6 0 0 1 11.4 28V11.6A1.6 1.6 0 0 1 13 10z" fill="#fff" opacity=".95"/>
+            <path d="M23 10v5h5" stroke="#4F46E5" stroke-width="1.4" fill="none"/>
+            <path d="M15 22l3 3.5 3-5.5 3 7" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M27 13l.9 2.4 2.4.9-2.4.9L27 19.6l-.9-2.4-2.4-.9 2.4-.9z" fill="#F59E0B"/>
+            <defs><linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4F46E5"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs>
+          </svg>
+        </span>
+        <span class="brand-name">Resume<span class="accent">IQ</span></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#why">Why ResumeIQ</a>
+        <a href="#how">How It Works</a>
+        <a href="#preview">Dashboard</a>
+        <a href="#about">Privacy</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle dark and light theme" title="Toggle theme">
+          <span class="theme-icon" data-icon="moon"></span>
+        </button>
+        <a href="#analyze" class="btn btn-primary btn-sm nav-cta">Analyze Resume</a>
+        <button id="navToggle" class="icon-btn nav-burger" aria-label="Open menu" aria-expanded="false">
+          <span data-icon="menu"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ===== Hero ===== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy" data-reveal>
+          <span class="eyebrow"><span data-icon="sparkles"></span> AI Resume Intelligence</span>
+          <h1 class="hero-title">Analyze. Optimize. <span class="gradient-text">Get Noticed.</span></h1>
+          <p class="hero-sub">
+            Compare your resume against any job description to instantly uncover skill gaps,
+            issues, missing keywords, a transparent match score, and the fixes that actually get you shortlisted.
+          </p>
+          <div class="hero-cta">
+            <a href="#analyze" class="btn btn-primary">Analyze Resume <span data-icon="arrow-right"></span></a>
+            <button id="demoBtn" class="btn btn-ghost">View Demo Report</button>
+          </div>
+          <ul class="trust-badges" aria-label="Trust and privacy">
+            <li><span data-icon="check-circle"></span> Local Analysis</li>
+            <li><span data-icon="check-circle"></span> No Login Required</li>
+            <li><span data-icon="check-circle"></span> Resume Never Stored</li>
+            <li><span data-icon="check-circle"></span> Privacy First</li>
+            <li><span data-icon="check-circle"></span> Transparent Scoring</li>
+          </ul>
+        </div>
+
+        <div class="hero-mock" data-reveal aria-hidden="true">
+          <div class="mock-card glass">
+            <div class="mock-head">
+              <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+              <span class="mock-title">ResumeIQ · Analysis</span>
+            </div>
+            <div class="mock-body">
+              <div class="mock-score">
+                <svg class="mock-ring" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="var(--track)" stroke-width="12"/>
+                  <circle class="mock-ring-fill" cx="60" cy="60" r="50" fill="none" stroke="url(#ringGrad)" stroke-width="12" stroke-linecap="round"/>
+                  <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4F46E5"/><stop offset="1" stop-color="#10B981"/></linearGradient></defs>
+                </svg>
+                <div class="mock-score-label"><b>84%</b><span>Match Score</span></div>
+              </div>
+              <div class="mock-bars">
+                <div class="mock-bar"><span>Skills</span><i style="--w:88%"></i></div>
+                <div class="mock-bar"><span>Keywords</span><i style="--w:72%"></i></div>
+                <div class="mock-bar"><span>Experience</span><i style="--w:80%"></i></div>
+              </div>
+              <div class="mock-chips">
+                <span class="mock-chip ok">Python</span><span class="mock-chip ok">SQL</span>
+                <span class="mock-chip warn">Tableau</span><span class="mock-chip ok">Excel</span>
+              </div>
+            </div>
+          </div>
+          <div class="mock-float glass">
+            <span class="mock-float-icon" data-icon="trending-up"></span>
+            <div><b>+23%</b><span>ATS uplift</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero workflow -->
+      <div class="container">
+        <div class="hero-flow" data-reveal aria-label="How ResumeIQ works">
+          <div class="flow-step"><span class="flow-ic" data-icon="file-text"></span><span>Resume + JD</span></div>
+          <span class="flow-arrow" data-icon="arrow-right"></span>
+          <div class="flow-step"><span class="flow-ic" data-icon="brain"></span><span>AI Analysis</span></div>
+          <span class="flow-arrow" data-icon="arrow-right"></span>
+          <div class="flow-step"><span class="flow-ic" data-icon="alert-triangle"></span><span>Issues Found</span></div>
+          <span class="flow-arrow" data-icon="arrow-right"></span>
+          <div class="flow-step"><span class="flow-ic" data-icon="check-circle"></span><span>Optimize</span></div>
+          <span class="flow-arrow" data-icon="arrow-right"></span>
+          <div class="flow-step highlight"><span class="flow-ic" data-icon="trending-up"></span><span>Higher Match</span></div>
+        </div>
+      </div>
+
+      <!-- Trust banner -->
+      <div class="container">
+        <div class="trust-banner" data-reveal>
+          <span class="tb-icon" data-icon="shield-check"></span>
+          <p><b>ResumeIQ analyzes your resume locally in your browser.</b> Your data is never uploaded or stored on any server.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Factual claims (was fake stats) ===== -->
+    <section class="claims container" data-reveal aria-label="What ResumeIQ guarantees">
+      <div class="claim"><span data-icon="bar-chart"></span><b>Transparent Scoring</b></div>
+      <div class="claim"><span data-icon="lock"></span><b>Private Analysis</b></div>
+      <div class="claim"><span data-icon="key-round"></span><b>No Sign-Up Required</b></div>
+      <div class="claim"><span data-icon="zap"></span><b>Instant Results</b></div>
+      <div class="claim"><span data-icon="sparkles"></span><b>Explainable Recommendations</b></div>
+    </section>
+
+    <!-- ===== Features ===== -->
+    <section id="features" class="section container">
+      <div class="section-head" data-reveal>
+        <span class="kicker">Capabilities</span>
+        <h2 class="section-title">Everything you need to beat the bots</h2>
+        <p class="section-sub">Purpose-built analysis that finds the gaps recruiters and ATS systems care about.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="card feature" data-reveal><span class="feature-icon" data-icon="alert-triangle"></span><h3>Know why recruiters might reject you</h3><p>See exactly which missing skills, weak sections and gaps are working against you for a specific role.</p></article>
+        <article class="card feature" data-reveal><span class="feature-icon" data-icon="trending-up"></span><h3>Find the keywords that lift your match rate</h3><p>Discover the high-value terms a job expects — plus the related keywords recruiters scan for.</p></article>
+        <article class="card feature" data-reveal><span class="feature-icon" data-icon="search"></span><h3>Close every skill gap before you apply</h3><p>Pinpoint the exact skills a role demands that your resume is missing — ranked by importance.</p></article>
+        <article class="card feature" data-reveal><span class="feature-icon" data-icon="target"></span><h3>Trust a score you can actually explain</h3><p>Your match score is broken into keyword, content and completeness — never a black box.</p></article>
+        <article class="card feature" data-reveal><span class="feature-icon" data-icon="check-circle"></span><h3>Fix the right things first</h3><p>Get prioritized, plain-English recommendations so you spend effort where it changes the outcome.</p></article>
+        <article class="card feature" data-reveal><span class="feature-icon" data-icon="download"></span><h3>Walk in interview-ready</h3><p>Export a branded PDF report of your score, issues and fixes to act on before you hit submit.</p></article>
+      </div>
+    </section>
+
+    <!-- ===== Why ResumeIQ / comparison ===== -->
+    <section id="why" class="section container">
+      <div class="section-head" data-reveal>
+        <span class="kicker">Why ResumeIQ</span>
+        <h2 class="section-title">Built to explain, not just score</h2>
+        <p class="section-sub">Most checkers hand you a number. ResumeIQ shows you exactly what's wrong and how to fix it.</p>
+      </div>
+
+      <div class="story-band glass" data-reveal>
+        <span class="story-ic" data-icon="brain"></span>
+        <div>
+          <h3>Why ResumeIQ exists</h3>
+          <p>Most job seekers never find out why they get rejected — their resume disappears into an ATS and silence follows. ResumeIQ uncovers the hidden gaps between your resume and the job you actually want, and tells you exactly how to close them, before a recruiter ever sees it.</p>
+        </div>
+      </div>
+
+      <div class="benefits" data-reveal>
+        <div class="benefit"><span data-icon="brain"></span><b>Explainable, not a black box</b><p>Every score, issue and suggestion shows its reasoning.</p></div>
+        <div class="benefit"><span data-icon="shield-check"></span><b>Private by design</b><p>Runs on your device — nothing is uploaded.</p></div>
+        <div class="benefit"><span data-icon="zap"></span><b>Instant & free</b><p>No account, no waiting, no paywall.</p></div>
+      </div>
+
+      <div class="compare-wrap glass" data-reveal>
+        <table class="compare" aria-label="ResumeIQ vs traditional ATS checkers">
+          <thead>
+            <tr><th>Capability</th><th class="us">ResumeIQ</th><th>Traditional ATS Checkers</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Transparent score breakdown</td><td class="us"><span class="yes" data-icon="check-circle"></span></td><td><span class="no" data-icon="x"></span></td></tr>
+            <tr><td>Explained issues with severity</td><td class="us"><span class="yes" data-icon="check-circle"></span></td><td><span class="no" data-icon="x"></span></td></tr>
+            <tr><td>Suggested alternative keywords</td><td class="us"><span class="yes" data-icon="check-circle"></span></td><td><span class="no" data-icon="x"></span></td></tr>
+            <tr><td>Runs locally / private</td><td class="us"><span class="yes" data-icon="check-circle"></span></td><td><span class="no" data-icon="x"></span></td></tr>
+            <tr><td>No sign-up required</td><td class="us"><span class="yes" data-icon="check-circle"></span></td><td><span class="no" data-icon="x"></span></td></tr>
+            <tr><td>Before / after comparison</td><td class="us"><span class="yes" data-icon="check-circle"></span></td><td><span class="no" data-icon="x"></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cta-center" data-reveal><a href="#analyze" class="btn btn-primary">Analyze My Resume <span data-icon="arrow-right"></span></a></div>
+    </section>
+
+    <!-- ===== How It Works ===== -->
+    <section id="how" class="section container">
+      <div class="section-head" data-reveal>
+        <span class="kicker">Workflow</span>
+        <h2 class="section-title">From upload to offer-ready in 5 steps</h2>
+      </div>
+      <ol class="steps">
+        <li class="step card" data-reveal><span class="step-num">1</span><span class="step-ic" data-icon="file-text"></span><h3>Upload Resume</h3><p>Paste or drop a PDF, DOCX or TXT.</p></li>
+        <li class="step card" data-reveal><span class="step-num">2</span><span class="step-ic" data-icon="briefcase"></span><h3>Add Job Description</h3><p>Paste the role you're targeting.</p></li>
+        <li class="step card" data-reveal><span class="step-num">3</span><span class="step-ic" data-icon="brain"></span><h3>Analyze</h3><p>We compare both instantly.</p></li>
+        <li class="step card" data-reveal><span class="step-num">4</span><span class="step-ic" data-icon="check-circle"></span><h3>Improve</h3><p>Apply prioritized fixes.</p></li>
+        <li class="step card" data-reveal><span class="step-num">5</span><span class="step-ic" data-icon="download"></span><h3>Download Report</h3><p>Export and share your PDF.</p></li>
+      </ol>
+    </section>
+
+    <!-- ===== Dashboard Preview ===== -->
+    <section id="preview" class="section container">
+      <div class="section-head" data-reveal>
+        <span class="kicker">Dashboard Preview</span>
+        <h2 class="section-title">A clear, premium view of your fit</h2>
+        <p class="section-sub">Hover the panels — here's the kind of insight you'll get the moment you analyze.</p>
+      </div>
+      <div class="preview-board glass app-frame" data-reveal>
+        <div class="frame-bar">
+          <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+          <span class="frame-url">resumeiq.app · Your Analysis</span>
+          <span class="frame-live">LIVE</span>
+        </div>
+        <div class="pv-kpis">
+          <div class="pv-kpi"><span class="pv-kpi-label">Match Score</span><span class="pv-kpi-val">84<small>%</small></span></div>
+          <div class="pv-kpi"><span class="pv-kpi-label">Matched</span><span class="pv-kpi-val success">18</span></div>
+          <div class="pv-kpi"><span class="pv-kpi-label">Missing</span><span class="pv-kpi-val danger">5</span></div>
+          <div class="pv-kpi"><span class="pv-kpi-label">Issues</span><span class="pv-kpi-val warning">7</span></div>
+        </div>
+        <div class="pv-cols">
+          <div class="pv-panel">
+            <h4><span data-icon="bar-chart"></span> Keyword Coverage</h4>
+            <div class="pv-bar"><span>Skills</span><i style="--w:88%"></i></div>
+            <div class="pv-bar"><span>Tools</span><i style="--w:67%"></i></div>
+            <div class="pv-bar"><span>Domain</span><i style="--w:74%"></i></div>
+            <div class="pv-bar"><span>Soft skills</span><i style="--w:59%"></i></div>
+          </div>
+          <div class="pv-panel">
+            <h4><span data-icon="alert-triangle"></span> Top Issues</h4>
+            <div class="pv-fix high"><b>Missing "Tableau"</b><span>Required in JD · High</span></div>
+            <div class="pv-fix high"><b>No quantified achievements</b><span>Weak impact · High</span></div>
+            <div class="pv-fix med"><b>Missing "ETL" experience</b><span>Mentioned in JD · Medium</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Privacy ===== -->
+    <section id="about" class="section container">
+      <div class="privacy-band glass" data-reveal>
+        <div class="privacy-head">
+          <span class="privacy-shield" data-icon="shield-check"></span>
+          <div>
+            <h2 class="section-title">Your resume never leaves your device</h2>
+            <p class="section-sub">All analysis runs locally in your browser. We don't have a server that sees your data.</p>
+          </div>
+        </div>
+        <div class="privacy-grid">
+          <div class="privacy-item"><span data-icon="lock"></span><b>100% Private</b><p>Processing happens on your device only.</p></div>
+          <div class="privacy-item"><span data-icon="server"></span><b>No Resume Storage</b><p>Nothing is uploaded or saved anywhere.</p></div>
+          <div class="privacy-item"><span data-icon="eye-off"></span><b>No Data Sharing</b><p>No tracking of your document contents.</p></div>
+          <div class="privacy-item"><span data-icon="zap"></span><b>Local Analysis</b><p>Instant results with no network round-trip.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Analyzer ===== -->
+    <section id="analyze" class="section container">
+      <div class="section-head" data-reveal>
+        <span class="kicker">Try It Now</span>
+        <h2 class="section-title">Analyze your resume</h2>
+        <p class="section-sub">Paste text or drop a <b>PDF, DOCX or TXT</b>. No account needed.</p>
+      </div>
+
+      <div class="trust-strip" data-reveal>
+        <span><span data-icon="shield-check"></span> Local Analysis</span>
+        <span><span data-icon="server"></span> Resume Never Stored</span>
+        <span><span data-icon="key-round"></span> No Account Required</span>
+        <span><span data-icon="bar-chart"></span> Transparent Scoring</span>
+        <span><span data-icon="lock"></span> Private By Design</span>
+      </div>
+
+      <div class="card input-card" data-reveal>
+        <div class="input-grid">
+          <!-- Resume -->
+          <div class="field">
+            <div class="field-head">
+              <label for="resumeInput"><span data-icon="file-text"></span> Your Resume</label>
+              <span class="counter" id="resumeCount">0 chars</span>
+            </div>
+            <div class="dropzone" id="resumeDrop" data-target="resumeInput" role="button" tabindex="0" aria-label="Upload resume: drop a PDF, DOCX or TXT file, or click to browse">
+              <input type="file" accept=".pdf,.docx,.txt" id="resumeFile" hidden />
+              <span class="dz-icon" data-icon="upload"></span>
+              <p class="dz-text"><b>Drop your resume</b> or <span class="dz-browse">browse</span></p>
+              <p class="dz-hint">PDF, DOCX or TXT · or paste below</p>
+              <div class="dz-file" hidden>
+                <span class="dz-file-ic" data-icon="file-check"></span>
+                <div class="dz-file-text"><span class="dz-file-name"></span><span class="dz-file-sub"></span></div>
+                <button type="button" class="dz-clear" aria-label="Remove file" data-icon="x"></button>
+              </div>
+            </div>
+            <textarea id="resumeInput" class="text-area" placeholder="…or paste your full resume text here" spellcheck="false" aria-label="Resume text"></textarea>
+          </div>
+
+          <!-- JD -->
+          <div class="field">
+            <div class="field-head">
+              <label for="jdInput"><span data-icon="briefcase"></span> Job Description</label>
+              <span class="counter" id="jdCount">0 chars</span>
+            </div>
+            <div class="dropzone" id="jdDrop" data-target="jdInput" role="button" tabindex="0" aria-label="Upload job description: drop a PDF, DOCX or TXT file, or click to browse">
+              <input type="file" accept=".pdf,.docx,.txt" id="jdFile" hidden />
+              <span class="dz-icon" data-icon="upload"></span>
+              <p class="dz-text"><b>Drop the job post</b> or <span class="dz-browse">browse</span></p>
+              <p class="dz-hint">PDF, DOCX or TXT · or paste below</p>
+              <div class="dz-file" hidden>
+                <span class="dz-file-ic" data-icon="file-check"></span>
+                <div class="dz-file-text"><span class="dz-file-name"></span><span class="dz-file-sub"></span></div>
+                <button type="button" class="dz-clear" aria-label="Remove file" data-icon="x"></button>
+              </div>
+            </div>
+            <textarea id="jdInput" class="text-area" placeholder="…or paste the job description here" spellcheck="false" aria-label="Job description text"></textarea>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button id="analyzeBtn" class="btn btn-primary"><span data-icon="brain"></span> Analyze Resume</button>
+          <button id="exampleBtn" class="btn btn-ghost">Load Example</button>
+          <button id="clearBtn" class="btn btn-ghost">Clear</button>
+        </div>
+        <p id="errorMsg" class="error-msg" role="alert" hidden></p>
+      </div>
+
+      <!-- Loading (6 steps + % progress) -->
+      <div class="loading-card card" id="loading" hidden aria-live="polite">
+        <div class="load-top">
+          <span class="load-pct" id="loadPct">0%</span>
+          <span class="load-label" id="loadLabel">Starting analysis…</span>
+        </div>
+        <div class="load-track"><div class="load-fill" id="loadFill"></div></div>
+        <ul class="load-steps" id="loadingSteps">
+          <li><i data-icon="file-text"></i> <span>Reading resume</span><span class="step-check" data-icon="check-circle"></span></li>
+          <li><i data-icon="search"></i> <span>Extracting skills</span><span class="step-check" data-icon="check-circle"></span></li>
+          <li><i data-icon="briefcase"></i> <span>Parsing job description</span><span class="step-check" data-icon="check-circle"></span></li>
+          <li><i data-icon="target"></i> <span>Comparing requirements</span><span class="step-check" data-icon="check-circle"></span></li>
+          <li><i data-icon="alert-triangle"></i> <span>Detecting issues</span><span class="step-check" data-icon="check-circle"></span></li>
+          <li><i data-icon="sparkles"></i> <span>Generating recommendations</span><span class="step-check" data-icon="check-circle"></span></li>
+          <li><i data-icon="bar-chart"></i> <span>Building dashboard</span><span class="step-check" data-icon="check-circle"></span></li>
+        </ul>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state card" id="emptyState" data-reveal>
+        <span class="empty-illu" data-icon="file-text"></span>
+        <h3>Ready to Analyze Your Resume?</h3>
+        <p class="muted">Paste your resume and a job description to uncover skill gaps and improvement opportunities. Everything runs privately in your browser.</p>
+        <div class="empty-cta">
+          <button id="emptyExample" class="btn btn-ghost">Load Example</button>
+          <button id="emptyAnalyze" class="btn btn-primary"><span data-icon="brain"></span> Analyze Resume</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Results ===== -->
+    <section class="container results" id="results" hidden>
+      <div class="results-head">
+        <h2 class="section-title">Your Analysis</h2>
+        <button id="printBtn" class="btn btn-primary btn-sm no-print"><span data-icon="download"></span> Download PDF Report</button>
+      </div>
+
+      <!-- LEVEL 1: dominant match score -->
+      <div class="card glass hero-result">
+        <div class="hr-score">
+          <svg id="heroRing" class="hr-ring" viewBox="0 0 160 160" aria-hidden="true"></svg>
+          <div class="hr-center"><span class="hr-num" id="heroScore">0<small>%</small></span><span class="hr-sub">Match Score</span></div>
+        </div>
+        <div class="hr-info">
+          <span class="hr-rating" id="ratingLabel">—</span>
+          <div class="hr-risk">Recruiter Risk <span class="risk-badge" id="riskBadge">—</span></div>
+          <p class="hr-req" id="reqLine"></p>
+          <p class="hr-note muted small">Score = 45% keyword match · 30% content match · 25% completeness.</p>
+        </div>
+      </div>
+
+      <!-- Career Intelligence + Benchmark -->
+      <div class="two-col">
+        <div class="card glass intel-card">
+          <div class="intel-head">
+            <span class="intel-ic" data-icon="brain"></span>
+            <div class="intel-title">
+              <span class="intel-kicker">Detected Profile</span>
+              <h3 id="roleName">—</h3>
+            </div>
+            <span class="intel-conf"><b id="roleConf">0%</b><span>confidence</span></span>
+          </div>
+          <div class="intel-grid">
+            <div class="intel-item"><span class="intel-label">Industry</span><span id="roleIndustry">—</span></div>
+            <div class="intel-item"><span class="intel-label">Experience</span><span id="roleLevel">—</span></div>
+            <div class="intel-item"><span class="intel-label">Category</span><span id="roleCategory">—</span></div>
+            <div class="intel-item"><span class="intel-label">Industry Confidence</span><span id="roleIndConf">—</span></div>
+          </div>
+        </div>
+        <div class="card glass">
+          <h3>Career Readiness <span class="tip" data-tip="How ready your resume is for this role across the industry's expected skills — independent of this specific job posting." tabindex="0" aria-label="Career readiness info"><span data-icon="info-circle"></span></span></h3>
+          <div class="readiness-row">
+            <span class="readiness-num gradient-text" id="readinessNum">0%</span>
+            <div class="readiness-track"><div class="readiness-fill" id="readinessFill"></div></div>
+          </div>
+          <p id="readinessText" class="muted small"></p>
+          <div class="bench" id="benchmark"></div>
+        </div>
+      </div>
+
+      <!-- Executive summary (immediately below score) -->
+      <div class="card glass summary-card">
+        <h3><span class="ic-accent" data-icon="sparkles"></span> ResumeIQ Summary</h3>
+        <p id="summaryText" class="summary-text"></p>
+        <ul id="summaryIssues" class="summary-issues"></ul>
+      </div>
+
+      <!-- Supporting stats -->
+      <div class="stat-row">
+        <div class="card glass mini-stat"><span class="kpi-label"><span data-icon="check-circle"></span> Keywords Matched</span><span class="kpi-value success" id="statMatched">0</span></div>
+        <div class="card glass mini-stat"><span class="kpi-label"><span data-icon="alert-triangle"></span> Issues Found</span><span class="kpi-value danger" id="statIssues">0</span></div>
+        <div class="card glass mini-stat"><span class="kpi-label"><span data-icon="sparkles"></span> Suggested Fixes</span><span class="kpi-value warning" id="statFixes">0</span></div>
+      </div>
+
+      <!-- Recruiter & Hiring Manager feedback -->
+      <div class="two-col">
+        <div class="card glass persona">
+          <h3><span class="ic-accent" data-icon="users"></span> Recruiter Perspective</h3>
+          <p id="recruiterText" class="persona-text"></p>
+        </div>
+        <div class="card glass persona">
+          <h3><span class="ic-accent" data-icon="briefcase"></span> Hiring Manager Perspective</h3>
+          <p id="hiringText" class="persona-text"></p>
+        </div>
+      </div>
+
+      <!-- Strengths -->
+      <div class="card glass">
+        <h3><span class="ic-success" data-icon="check-circle"></span> Resume Strengths</h3>
+        <p class="muted small">What's already working in your favor.</p>
+        <div class="strengths" id="strengths"></div>
+      </div>
+
+      <!-- LEVEL 2: issues -->
+      <div class="card glass">
+        <h3><span class="ic-danger" data-icon="alert-triangle"></span> Issues Found</h3>
+        <p class="muted small">What's wrong, how serious it is, and why it matters.</p>
+        <div class="issues" id="issues"></div>
+      </div>
+
+      <!-- LEVEL 3: recommendations -->
+      <div class="card glass">
+        <h3><span class="ic-accent" data-icon="check-circle"></span> Recommendations</h3>
+        <p class="muted small">Prioritized, actionable changes — start from the top.</p>
+        <div class="fixes" id="fixes"></div>
+      </div>
+
+      <!-- Personalized action plan -->
+      <div class="card glass">
+        <h3><span class="ic-accent" data-icon="target"></span> Personalized Action Plan</h3>
+        <p class="muted small">Sequenced by effort and impact.</p>
+        <div class="plan-grid">
+          <div class="plan-col"><h4><span class="plan-dot now"></span> Immediate</h4><ul id="planImmediate"></ul></div>
+          <div class="plan-col"><h4><span class="plan-dot soon"></span> Short-Term</h4><ul id="planShort"></ul></div>
+          <div class="plan-col"><h4><span class="plan-dot later"></span> Long-Term</h4><ul id="planLong"></ul></div>
+        </div>
+      </div>
+
+      <!-- Impact simulator -->
+      <div class="card glass">
+        <h3><span class="ic-accent" data-icon="trending-up"></span> Impact Simulator</h3>
+        <p class="muted small">How your match score could grow as you close gaps.</p>
+        <div class="sim" id="simulator"></div>
+      </div>
+
+      <!-- LEVEL 4: charts -->
+      <div class="two-col">
+        <div class="card glass">
+          <h3>How ResumeIQ Calculated Your Score
+            <span class="tip" data-tip="Match Score = 45% Keyword Match + 30% Content Match + 25% Resume Completeness" tabindex="0" aria-label="Score formula"><span data-icon="info-circle"></span></span>
+          </h3>
+          <p class="formula">Match Score = <b>45%</b> Keyword Match + <b>30%</b> Content Match + <b>25%</b> Completeness</p>
+          <div class="breakdown" id="breakdown"></div>
+        </div>
+        <div class="card glass">
+          <h3>Skills Coverage</h3>
+          <div class="donut-wrap">
+            <svg id="donut" viewBox="0 0 120 120" class="donut" aria-hidden="true"></svg>
+            <div class="donut-center"><span id="donutPct" class="donut-pct">0%</span><span class="muted small">covered</span></div>
+          </div>
+          <div class="legend"><span><i class="dot success"></i> Matched <b id="legendMatched">0</b></span><span><i class="dot danger"></i> Missing <b id="legendMissing">0</b></span></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card glass">
+          <h3>Resume Health</h3>
+          <p class="muted small">Strength across the five areas recruiters scan first.</p>
+          <div class="radar-wrap"><svg id="radar" viewBox="0 0 220 200" class="radar" aria-hidden="true"></svg></div>
+        </div>
+        <div class="card glass">
+          <h3>Skill Gap Priority</h3>
+          <p class="muted small">Missing skills ranked by how often they appear in the job description.</p>
+          <div class="bars" id="missingBars"></div>
+        </div>
+      </div>
+
+      <!-- Role-specific critical gaps -->
+      <div class="card glass">
+        <h3><span class="ic-danger" data-icon="target"></span> Critical Gaps for <span id="gapRoleName" class="accent">this role</span></h3>
+        <p class="muted small">Role-specific missing skills with priority, demand and expected impact.</p>
+        <div class="rolegaps" id="roleGaps"></div>
+      </div>
+
+      <!-- LEVEL 5: keyword lists -->
+      <div class="two-col">
+        <div class="card glass"><h3><span class="ic-success" data-icon="check-circle"></span> Matched Keywords</h3><div class="chips" id="matchedChips"></div></div>
+        <div class="card glass"><h3><span class="ic-danger" data-icon="alert-triangle"></span> Missing Keywords</h3><div class="chips" id="missingChips"></div></div>
+      </div>
+
+      <div class="card glass">
+        <h3><span class="ic-accent" data-icon="trending-up"></span> Suggested Keywords</h3>
+        <p class="muted small">Related terms recruiters and ATS systems expect alongside each missing skill.</p>
+        <div class="suggest" id="suggestKeywords"></div>
+      </div>
+
+      <!-- Before / After -->
+      <!-- Resume quality -->
+      <div class="card glass">
+        <h3><span data-icon="file-check"></span> Resume Quality Analysis</h3>
+        <p class="muted small">How your resume reads beyond keyword matching.</p>
+        <div class="quality" id="quality"></div>
+      </div>
+
+      <!-- AI resume rewriter -->
+      <div class="card glass" id="rewriteCard">
+        <h3><span class="ic-accent" data-icon="sparkles"></span> AI Resume Rewriter</h3>
+        <p class="muted small">Stronger phrasings for weaker bullet points — replace the <b>+X%</b> placeholders with your real numbers.</p>
+        <div class="rewrites" id="rewrites"></div>
+      </div>
+
+      <div class="card glass compare-card">
+        <h3><span class="ic-accent" data-icon="trending-up"></span> Compare a Revised Version</h3>
+        <p class="muted small">Paste an improved resume to measure your progress against the same job description.</p>
+        <textarea id="revisedInput" class="text-area" placeholder="Paste your revised resume here…" spellcheck="false" aria-label="Revised resume text"></textarea>
+        <button id="compareBtn" class="btn btn-primary btn-sm"><span data-icon="trending-up"></span> Compare</button>
+        <div class="compare-result" id="compareResult" hidden>
+          <div class="cmp-grid">
+            <div class="cmp-cell"><span class="cmp-label">Before</span><span class="cmp-val" id="cmpBefore">0%</span></div>
+            <div class="cmp-cell"><span class="cmp-label">After</span><span class="cmp-val success" id="cmpAfter">0%</span></div>
+            <div class="cmp-cell"><span class="cmp-label">Improvement</span><span class="cmp-val gradient-text" id="cmpDelta">+0%</span></div>
+          </div>
+          <div class="cmp-meta" id="cmpMeta"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Sticky mobile CTA ===== -->
+  <div class="mobile-cta no-print">
+    <button id="stickyAnalyze" class="btn btn-primary"><span data-icon="brain"></span> Analyze Resume</button>
+  </div>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="ResumeIQ home">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <rect width="40" height="40" rx="11" fill="url(#brandGrad2)"/>
+              <path d="M13 10h10l5 5v13a1.6 1.6 0 0 1-1.6 1.6H13A1.6 1.6 0 0 1 11.4 28V11.6A1.6 1.6 0 0 1 13 10z" fill="#fff" opacity=".95"/>
+              <path d="M15 22l3 3.5 3-5.5 3 7" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M27 13l.9 2.4 2.4.9-2.4.9L27 19.6l-.9-2.4-2.4-.9 2.4-.9z" fill="#F59E0B"/>
+              <defs><linearGradient id="brandGrad2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4F46E5"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs>
+            </svg>
+          </span>
+          <span class="brand-name">Resume<span class="accent">IQ</span></span>
+        </a>
+        <p class="muted small">Smarter resume intelligence for better career opportunities. Analyzed locally, never stored.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Product</h4>
+        <a href="#features">Features</a><a href="#why">Why ResumeIQ</a><a href="#how">How It Works</a><a href="#preview">Dashboard</a>
+      </div>
+      <div class="footer-links">
+        <h4>Trust</h4>
+        <a href="#about">Privacy</a><a href="#analyze">Analyze Resume</a>
+      </div>
+      <div class="footer-links">
+        <h4>Connect</h4>
+        <a href="https://github.com" target="_blank" rel="noopener" class="ext"><span data-icon="github"></span> GitHub Repository</a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener" class="ext"><span data-icon="linkedin"></span> LinkedIn</a>
+        <a href="mailto:hello@resumeiq.app" class="ext"><span data-icon="file-text"></span> hello@resumeiq.app</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span class="muted small">© 2026 ResumeIQ · Runs entirely in your browser.</span>
+      <span class="muted small">v6.0.0</span>
+    </div>
+  </footer>
+
+  <!-- CDN libraries (file parsing + PDF generation). Features degrade gracefully if offline. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script src="data.js"></script>
+  <script src="roles.js"></script>
+  <script src="keyword-map.js"></script>
+  <script src="career.js"></script>
+  <script src="analyzer.js"></script>
+  <script src="parsers.js"></script>
+  <script src="report.js"></script>
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
