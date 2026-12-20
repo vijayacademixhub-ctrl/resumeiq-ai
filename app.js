@@ -2,6 +2,8 @@
    Depends on data.js, keyword-map.js, analyzer.js, parsers.js, report.js, icons.js */
 
 const $ = id => document.getElementById(id);
+// Escape text before it goes into innerHTML: resume and job-description text is untrusted input.
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let lastResult = null, lastResume = "", lastJd = "";
 
 /* ---------- Theme ---------- */
@@ -215,9 +217,9 @@ function renderBreakdown(scores) {
   ];
   $("breakdown").innerHTML = rows.map(([label, val, weight, hint]) => `
     <div class="bd-row">
-      <div class="bd-head"><span>${label} <span class="muted">(${weight})</span></span><b>${val}%</b></div>
+      <div class="bd-head"><span>${esc(label)} <span class="muted">(${weight})</span></span><b>${val}%</b></div>
       <div class="bd-track"><div class="bd-fill" data-val="${val}"></div></div>
-      <div class="muted small" style="margin-top:4px">${hint}</div>
+      <div class="muted small" style="margin-top:4px">${esc(hint)}</div>
     </div>`).join("");
   requestAnimationFrame(() => document.querySelectorAll("#breakdown .bd-fill").forEach(el => el.style.width = el.dataset.val + "%"));
 }
@@ -227,46 +229,46 @@ function renderMissingBars(missing) {
   const max = Math.max(...top.map(m => m.count));
   $("missingBars").innerHTML = top.map(m => `
     <div class="gap-row">
-      <div class="gap-top"><span class="gap-name" title="${m.skill}">${m.skill}</span><span class="badge ${m.priority}">${m.priority}</span></div>
+      <div class="gap-top"><span class="gap-name" title="${esc(m.skill)}">${esc(m.skill)}</span><span class="badge ${m.priority}">${m.priority}</span></div>
       <div class="bar-track"><div class="bar-fill" data-w="${Math.max(12, (m.count / max) * 100)}"></div><span class="bar-count">${m.count}×</span></div>
-      <div class="gap-reason">${m.reason} ${m.impactText}</div>
+      <div class="gap-reason">${esc(m.reason)} ${esc(m.impactText)}</div>
     </div>`).join("");
   requestAnimationFrame(() => document.querySelectorAll("#missingBars .bar-fill").forEach(el => el.style.width = el.dataset.w + "%"));
 }
 function renderChips(elId, items, cls) {
   const el = $(elId);
-  el.innerHTML = items.length ? items.map(s => `<span class="chip ${cls}">${s}</span>`).join("") : `<span class="empty">None found.</span>`;
+  el.innerHTML = items.length ? items.map(s => `<span class="chip ${cls}">${esc(s)}</span>`).join("") : `<span class="empty">None found.</span>`;
 }
 function renderIssues(issues) {
   if (!issues.length) { $("issues").innerHTML = `<p class="muted small">No significant issues detected — your resume aligns well with this role.</p>`; return; }
   $("issues").innerHTML = issues.map(i => `
     <div class="issue ${i.severity}">
-      <div class="issue-head"><span class="issue-name">${i.name}</span><span class="badge ${i.severity}">${i.severity}</span></div>
-      <p class="issue-exp">${i.explanation}</p>
-      <p class="issue-impact"><b>Impact:</b> ${i.impact}</p>
+      <div class="issue-head"><span class="issue-name">${esc(i.name)}</span><span class="badge ${i.severity}">${i.severity}</span></div>
+      <p class="issue-exp">${esc(i.explanation)}</p>
+      <p class="issue-impact"><b>Impact:</b> ${esc(i.impact)}</p>
     </div>`).join("");
 }
 function renderSuggest(list) {
   if (!list.length) { $("suggestKeywords").innerHTML = `<p class="muted small">No missing skills — nothing to suggest.</p>`; return; }
   $("suggestKeywords").innerHTML = list.map(s => `
     <div class="suggest-row">
-      <div class="suggest-skill">${s.skill} <span class="miss">missing</span></div>
-      <div class="suggest-chips">${s.suggestions.map(k => `<span class="chip">${k}</span>`).join("")}</div>
-      ${s.bullet ? `<div class="suggest-bullet"><span class="suggest-bullet-label">Example bullet</span> ${s.bullet}</div>` : ""}
+      <div class="suggest-skill">${esc(s.skill)} <span class="miss">missing</span></div>
+      <div class="suggest-chips">${s.suggestions.map(k => `<span class="chip">${esc(k)}</span>`).join("")}</div>
+      ${s.bullet ? `<div class="suggest-bullet"><span class="suggest-bullet-label">Example bullet</span> ${esc(s.bullet)}</div>` : ""}
     </div>`).join("");
 }
 function renderFixes(fixes) {
   if (!fixes.length) { $("fixes").innerHTML = `<p class="muted small">No major issues detected. Your resume aligns well with this role!</p>`; return; }
   $("fixes").innerHTML = fixes.map(f => `
     <div class="fix ${f.priority}">
-      <div class="fix-head"><span class="fix-title">${f.title}</span><span class="badge ${f.priority}">${f.priority}</span></div>
-      <p class="fix-detail">${f.detail}</p>
+      <div class="fix-head"><span class="fix-title">${esc(f.title)}</span><span class="badge ${f.priority}">${f.priority}</span></div>
+      <p class="fix-detail">${esc(f.detail)}</p>
       ${f.gain ? `<div class="fix-meta"><span>Match gain <b>+${f.gain}%</b></span><span>Effort <b>${f.effort}</b></span><span>Confidence <b>${f.confidence}</b></span></div>` : ""}
     </div>`).join("");
 }
 function renderSummary(s) {
   $("summaryText").textContent = s.text;
-  $("summaryIssues").innerHTML = s.topIssues.length ? s.topIssues.map(i => `<li>${i}</li>`).join("") : "";
+  $("summaryIssues").innerHTML = s.topIssues.length ? s.topIssues.map(i => `<li>${esc(i)}</li>`).join("") : "";
 }
 
 /* ---------- V6 intelligence renders ---------- */
@@ -301,23 +303,23 @@ function renderPersonas(r) {
   $("hiringText").textContent = r.hiringManager;
 }
 function renderStrengths(list) {
-  $("strengths").innerHTML = list.map(s => `<div class="strength"><span class="ic-success" data-icon="check-circle"></span> ${s}</div>`).join("");
+  $("strengths").innerHTML = list.map(s => `<div class="strength"><span class="ic-success" data-icon="check-circle"></span> ${esc(s)}</div>`).join("");
   hydrateIcons($("strengths"));
 }
 function renderRoleGaps(gaps, roleName) {
-  if (!gaps.length) { $("roleGaps").innerHTML = `<p class="muted small">No critical role-specific gaps — your resume covers the core skills for ${roleName}.</p>`; return; }
+  if (!gaps.length) { $("roleGaps").innerHTML = `<p class="muted small">No critical role-specific gaps — your resume covers the core skills for ${esc(roleName)}.</p>`; return; }
   $("roleGaps").innerHTML = gaps.map(m => `
     <div class="rolegap">
-      <div class="rolegap-head"><span class="rolegap-name">${m.skill}</span><span class="badge ${badgeClass(m.criticality)}">${m.criticality}</span></div>
+      <div class="rolegap-head"><span class="rolegap-name">${esc(m.skill)}</span><span class="badge ${badgeClass(m.criticality)}">${m.criticality}</span></div>
       <div class="rolegap-meta">
         <span>JD frequency <b>${m.count}×</b></span>
-        <span>Importance <b>${m.importance}</b></span>
+        <span>Importance <b>${esc(m.importance)}</b></span>
         <span>Expected impact <b>+${m.expectedGain}%</b></span>
       </div>
     </div>`).join("");
 }
 function renderActionPlan(plan) {
-  const li = arr => arr.map(x => `<li>${x}</li>`).join("");
+  const li = arr => arr.map(x => `<li>${esc(x)}</li>`).join("");
   $("planImmediate").innerHTML = li(plan.immediate);
   $("planShort").innerHTML = li(plan.shortTerm);
   $("planLong").innerHTML = li(plan.longTerm);
@@ -326,7 +328,7 @@ function renderSimulator(steps) {
   const max = Math.max(...steps.map(s => s.score), 100);
   $("simulator").innerHTML = steps.map((s, i) => `
     <div class="sim-row ${i === 0 ? "now" : i === steps.length - 1 ? "goal" : ""}">
-      <span class="sim-label">${s.label}</span>
+      <span class="sim-label">${esc(s.label)}</span>
       <div class="sim-track"><div class="sim-fill" data-w="${s.score / max * 100}"></div></div>
       <span class="sim-score">${s.score}%</span>
     </div>`).join("");
@@ -335,8 +337,8 @@ function renderSimulator(steps) {
 function renderQuality(list) {
   $("quality").innerHTML = list.map(q => `
     <div class="qual-row">
-      <div class="qual-top"><span class="qual-metric">${q.metric}</span><span class="badge ${badgeClass(q.rating)}">${q.rating}</span></div>
-      <p class="qual-note">${q.note}</p>
+      <div class="qual-top"><span class="qual-metric">${esc(q.metric)}</span><span class="badge ${badgeClass(q.rating)}">${q.rating}</span></div>
+      <p class="qual-note">${esc(q.note)}</p>
     </div>`).join("");
 }
 function renderRewrites(list) {
@@ -344,9 +346,9 @@ function renderRewrites(list) {
   $("rewriteCard").hidden = false;
   $("rewrites").innerHTML = list.map(rw => `
     <div class="rewrite">
-      <div class="rw-line current"><span class="rw-tag">Current</span><p>${rw.current}</p></div>
-      <div class="rw-line improved"><span class="rw-tag">Improved</span><p>${rw.improved}</p></div>
-      <div class="rw-line advanced"><span class="rw-tag">Advanced</span><p>${rw.advanced}</p></div>
+      <div class="rw-line current"><span class="rw-tag">Current</span><p>${esc(rw.current)}</p></div>
+      <div class="rw-line improved"><span class="rw-tag">Improved</span><p>${esc(rw.improved)}</p></div>
+      <div class="rw-line advanced"><span class="rw-tag">Advanced</span><p>${esc(rw.advanced)}</p></div>
     </div>`).join("");
 }
 

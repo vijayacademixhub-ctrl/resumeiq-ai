@@ -23,11 +23,12 @@ Leave `SUPABASE_URL` and `SUPABASE_ANON_KEY` blank in `.env` to run without acco
 - Scan credits and Razorpay (test mode first): [docs/PAYMENTS_SETUP.md](docs/PAYMENTS_SETUP.md)
 - Hosting steps (prepared, not deployed): [docs/DEPLOY.md](docs/DEPLOY.md)
 - Claude API and free providers: [docs/API_KEYS.md](docs/API_KEYS.md)
+- Security review, fixes and deploy-time checklist: [docs/SECURITY.md](docs/SECURITY.md)
 - Overall plan and who does what: [docs/GO_LIVE_PLAN.md](docs/GO_LIVE_PLAN.md)
 
 ## Test
 
-    npm test        # or: node tests/analyzer.test.js && node tests/payments.test.js
+    npm test        # analyzer, payments, security, and (if Playwright is installed) a browser XSS/CSP test
 
 ## Run
 Open `index.html` directly (no AI), or for the optional AI features:

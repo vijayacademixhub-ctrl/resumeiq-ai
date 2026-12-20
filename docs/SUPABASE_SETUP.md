@@ -16,6 +16,9 @@ Screens and menu names change; follow the provider's current docs if something d
 4. Paste that callback URL under **Authorized redirect URIs** in the Google client, create it, then copy the **Client ID** and **Client secret** back into the Supabase Google provider and save.
 5. In Supabase **Authentication -> URL Configuration**: set **Site URL** to `http://localhost:3000` for testing, and add `http://localhost:3000` under **Redirect URLs**. When you go live, add your real domain here too.
 
+## 2b. Lock down sign-in (security)
+In **Authentication -> Providers** turn the **Email** provider off (Google only), or keep **Confirm email** on. The server also refuses unverified emails. Use `ALLOWED_EMAIL_DOMAINS` in `.env` to limit AI features to your university domain. See `docs/SECURITY.md`.
+
 ## 3. Put the two values in your local `.env`
     SUPABASE_URL=<Project URL>
     SUPABASE_ANON_KEY=<anon public key>

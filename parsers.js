@@ -25,7 +25,7 @@ function readTxt(file) {
 async function readPdf(file) {
   if (typeof pdfjsLib === "undefined") throw new Error("PDF support needs an internet connection — paste the text instead");
   const buf = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
   let out = "";
   for (let p = 1; p <= pdf.numPages; p++) {
     const page = await pdf.getPage(p);

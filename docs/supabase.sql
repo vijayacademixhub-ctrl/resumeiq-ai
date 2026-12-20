@@ -70,3 +70,9 @@ end $$;
 -- Only the server (service role) may call these; browsers cannot.
 revoke execute on function public.consume_scan(uuid, int), public.refund_scan(uuid, text), public.add_credits(uuid, int, text, text, int) from public, anon, authenticated;
 grant execute on function public.consume_scan(uuid, int), public.refund_scan(uuid, text), public.add_credits(uuid, int, text, text, int) to service_role;
+
+-- ===== Extra hardening (run this block too) =====
+-- Browsers may only READ their own rows; every write goes through the server (service role).
+revoke insert, update, delete, truncate on public.profiles, public.payments from anon, authenticated;
+revoke all on public.profiles, public.payments from anon;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;

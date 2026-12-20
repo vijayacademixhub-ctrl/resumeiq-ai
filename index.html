@@ -286,7 +286,7 @@
       <div class="section-head" data-reveal>
         <span class="eyebrow">Resume Builder</span>
         <h2 class="section-title">Build your resume</h2>
-        <p class="section-sub">Fill in each section on the left and watch your resume appear on the right. The layout is single-column with standard headings, which applicant tracking systems read reliably. Your draft is saved only in this browser.</p>
+        <p class="section-sub">Fill in each section on the left and watch your resume appear on the right. The layout is single-column with standard headings, which applicant tracking systems read reliably. Your draft is saved only in this browser, so press Clear when you finish on a shared computer.</p>
       </div>
       <div class="builder-tabs no-print" role="group" aria-label="Builder view"><button type="button" class="btn btn-ghost btn-sm" data-tab="edit" aria-pressed="true">Edit</button><button type="button" class="btn btn-ghost btn-sm" data-tab="preview" aria-pressed="false">Preview and score</button></div>
       <div class="builder-grid" id="builderGrid" data-view="edit">
@@ -666,13 +666,13 @@
     </div>
     <div class="container footer-bottom">
       <span class="muted small">© 2026 ResumeIQ · Runs entirely in your browser.</span>
-      <span class="muted small">v7.3.0</span>
+      <span class="muted small">v7.4.0</span>
     </div>
   </footer>
 
   <!-- Self-hosted libraries (file parsing + PDF generation): work offline and on restricted campus networks. -->
   <script src="vendor/pdf.min.js"></script>
-  <script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";</script>
+  <script src="vendor/pdf-init.js"></script>
   <script src="vendor/mammoth.browser.min.js"></script>
   <script src="vendor/jspdf.umd.min.js"></script>
   <script src="vendor/supabase.js"></script>

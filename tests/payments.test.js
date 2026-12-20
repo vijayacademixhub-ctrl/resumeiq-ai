@@ -10,7 +10,7 @@ const SECRET = "test_secret", WH = "wh_secret";
 (async () => {
   const fake = await serve(4701, (q, r, b) => {
     const u = q.url;
-    if (u === "/auth/v1/user") return q.headers.authorization === "Bearer tokA" ? send(r, 200, { id: "userA" }) : q.headers.authorization === "Bearer tokB" ? send(r, 200, { id: "userB" }) : send(r, 401, {});
+    if (u === "/auth/v1/user") return q.headers.authorization === "Bearer tokA" ? send(r, 200, { id: "userA", email: "a@jainuniversity.ac.in", email_confirmed_at: "2026-01-01" }) : q.headers.authorization === "Bearer tokB" ? send(r, 200, { id: "userB", email: "b@jainuniversity.ac.in", email_confirmed_at: "2026-01-01" }) : send(r, 401, {});
     if (u.startsWith("/rest/v1/rpc/consume_scan")) { const a = JSON.parse(b), p = prof(a.p_user); if (p.free_scans_used < a.p_free_limit) { p.free_scans_used++; return send(r, 200, "free"); } if (p.credits > 0) { p.credits--; return send(r, 200, "paid"); } return send(r, 200, "none"); }
     if (u.startsWith("/rest/v1/rpc/refund_scan")) { const a = JSON.parse(b), p = prof(a.p_user); a.p_kind === "free" ? p.free_scans_used-- : p.credits++; return send(r, 200, null); }
     if (u.startsWith("/rest/v1/rpc/add_credits")) { const a = JSON.parse(b); if (state.payments[a.p_payment]) return send(r, 200, false); state.payments[a.p_payment] = 1; prof(a.p_user).credits += a.p_credits; return send(r, 200, true); }
