@@ -19,8 +19,8 @@ const cfg = () => ({
   base: (process.env.LLM_BASE_URL || "https://integrate.api.nvidia.com/v1").replace(/\/$/, ""),
   model: process.env.LLM_MODEL || "meta/llama-3.1-70b-instruct"
 });
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webmanifest": "application/manifest+json" };
-const STATIC = new Set(["index.html", "styles.css", "app.js", "analyzer.js", "career.js", "data.js", "icons.js", "keyword-map.js", "parsers.js", "report.js", "roles.js", "builder.js", "manifest.webmanifest"]);
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webmanifest": "application/manifest+json", ".md": "text/plain; charset=utf-8" };
+const STATIC = new Set(["index.html", "styles.css", "app.js", "analyzer.js", "career.js", "data.js", "icons.js", "keyword-map.js", "parsers.js", "report.js", "roles.js", "builder.js", "manifest.webmanifest", "PRIVACY.md"]);
 
 function json(res, code, obj) { res.writeHead(code, { "Content-Type": "application/json" }); res.end(JSON.stringify(obj)); }
 function body(req) { return new Promise((ok, no) => { let b = ""; req.on("data", d => { b += d; if (b.length > 50000) { no(new Error("too large")); req.destroy(); } }); req.on("end", () => ok(b)); }); }
@@ -44,7 +44,7 @@ http.createServer(async (req, res) => {
     } catch (e) { return json(res, 400, { error: e.message }); }
   }
   const name = url === "/" ? "index.html" : url.slice(1);
-  if (req.method === "GET" && STATIC.has(name)) {
+  if (req.method === "GET" && (STATIC.has(name) || /^vendor\/[\w.-]+\.(js|txt)$/.test(name))) {
     res.writeHead(200, { "Content-Type": TYPES[path.extname(name)] || "text/plain" });
     return fs.createReadStream(path.join(__dirname, name)).pipe(res);
   }

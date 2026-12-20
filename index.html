@@ -638,26 +638,24 @@
       </div>
       <div class="footer-links">
         <h4>Trust</h4>
-        <a href="#about">Privacy</a><a href="#analyze">Analyze Resume</a>
+        <a href="#about">Privacy</a><a href="#builder">Resume Builder</a><a href="#analyze">Analyze Resume</a><a href="PRIVACY.md">Privacy notice</a>
       </div>
       <div class="footer-links">
         <h4>Connect</h4>
-        <a href="https://github.com" target="_blank" rel="noopener" class="ext"><span data-icon="github"></span> GitHub Repository</a>
-        <a href="https://linkedin.com" target="_blank" rel="noopener" class="ext"><span data-icon="linkedin"></span> LinkedIn</a>
-        <a href="mailto:hello@resumeiq.app" class="ext"><span data-icon="file-text"></span> hello@resumeiq.app</a>
+        <a href="https://github.com/vijayacademixhub-ctrl/resumeiq-ai" target="_blank" rel="noopener" class="ext"><span data-icon="github"></span> GitHub Repository</a>
       </div>
     </div>
     <div class="container footer-bottom">
       <span class="muted small">© 2026 ResumeIQ · Runs entirely in your browser.</span>
-      <span class="muted small">v6.0.0</span>
+      <span class="muted small">v7.0.0</span>
     </div>
   </footer>
 
-  <!-- CDN libraries (file parsing + PDF generation). Features degrade gracefully if offline. -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";</script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Self-hosted libraries (file parsing + PDF generation): work offline and on restricted campus networks. -->
+  <script src="vendor/pdf.min.js"></script>
+  <script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";</script>
+  <script src="vendor/mammoth.browser.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
 
   <script src="data.js"></script>
   <script src="roles.js"></script>
