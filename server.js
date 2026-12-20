@@ -14,13 +14,31 @@ function loadEnv() {
 }
 loadEnv();
 const isLocal = b => /^https?:\/\/(localhost|127\.0\.0\.1)/.test(b);
-const cfg = () => ({
-  key: process.env.LLM_API_KEY || "",
-  base: (process.env.LLM_BASE_URL || "https://integrate.api.nvidia.com/v1").replace(/\/$/, ""),
-  model: process.env.LLM_MODEL || "meta/llama-3.1-70b-instruct"
-});
+const pay = require("./payments");
+const cfg = () => {
+  const anthropic = (process.env.LLM_PROVIDER || "").toLowerCase() === "anthropic";
+  return {
+    anthropic,
+    key: process.env.LLM_API_KEY || "",
+    base: (process.env.LLM_BASE_URL || (anthropic ? "https://api.anthropic.com/v1" : "https://integrate.api.nvidia.com/v1")).replace(/\/$/, ""),
+    model: process.env.LLM_MODEL || (anthropic ? "claude-haiku-5-5" : "meta/llama-3.1-70b-instruct")
+  };
+};
+// One call, two wire formats: OpenAI-compatible chat (NVIDIA, Groq, Gemini, Ollama...) or Anthropic Messages (Claude API).
+async function callLLM(c, prompt, signal) {
+  if (c.anthropic) {
+    const r = await fetch(c.base + "/messages", { method: "POST", signal, headers: { "Content-Type": "application/json", "x-api-key": c.key, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: c.model, max_tokens: 600, temperature: 0.3, messages: [{ role: "user", content: prompt }] }) });
+    const j = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, j, text: j.content && j.content[0] && j.content[0].text };
+  }
+  const r = await fetch(c.base + "/chat/completions", { method: "POST", signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + (c.key || "local") },
+    body: JSON.stringify({ model: c.model, temperature: 0.3, max_tokens: 600, messages: [{ role: "user", content: prompt }] }) });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, j, text: j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content };
+}
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webmanifest": "application/manifest+json", ".md": "text/plain; charset=utf-8" };
-const STATIC = new Set(["index.html", "styles.css", "app.js", "analyzer.js", "career.js", "data.js", "icons.js", "keyword-map.js", "parsers.js", "report.js", "roles.js", "builder.js", "auth.js", "manifest.webmanifest", "PRIVACY.md"]);
+const STATIC = new Set(["index.html", "styles.css", "app.js", "analyzer.js", "career.js", "data.js", "icons.js", "keyword-map.js", "parsers.js", "report.js", "roles.js", "builder.js", "auth.js", "billing.js", "manifest.webmanifest", "PRIVACY.md"]);
 
 function json(res, code, obj) { res.writeHead(code, { "Content-Type": "application/json" }); res.end(JSON.stringify(obj)); }
 function body(req) { return new Promise((ok, no) => { let b = ""; req.on("data", d => { b += d; if (b.length > 50000) { no(new Error("too large")); req.destroy(); } }); req.on("end", () => ok(b)); }); }
@@ -39,6 +57,7 @@ async function userFrom(req) {
     tokenCache.set(tok, { id: u.id, exp: Date.now() + 60000 }); return u.id;
   } catch (e) { return null; }
 }
+const ip = req => (process.env.TRUST_PROXY === "1" && String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()) || req.socket.remoteAddress;
 const hits = new Map(); // ip -> [timestamps]; tiny per-minute limiter so a shared laptop/LAN cannot burn the free quota
 function limited(ip) {
   const now = Date.now(), arr = (hits.get(ip) || []).filter(t => now - t < 60000);
@@ -51,15 +70,36 @@ const PROMPTS = {
 
 http.createServer(async (req, res) => {
   const url = req.url.split("?")[0];
-  if (req.method === "GET" && url === "/api/status") { const c = cfg(); return json(res, 200, { ai: !!(c.key || isLocal(c.base)), model: c.model, modes: Object.keys(PROMPTS), loginRequired: loginOn() }); }
+  if (req.method === "GET" && url === "/api/status") { const c = cfg(); return json(res, 200, { ai: !!(c.key || isLocal(c.base)), model: c.model, modes: Object.keys(PROMPTS), loginRequired: loginOn(), provider: c.anthropic ? "anthropic" : "openai-compatible" }); }
   // Public-by-design values (the Supabase anon key is meant for browsers); still kept in .env, never in the repo.
   if (req.method === "GET" && url === "/api/config") return json(res, 200, loginOn() ? { supabaseUrl: sb().url, supabaseAnonKey: sb().anon } : {});
+  if (req.method === "GET" && url === "/healthz") return json(res, 200, { ok: true });
+  // ---- account, credits, payments (only when Supabase + Razorpay are configured) ----
+  if (url === "/api/me" && req.method === "GET") {
+    const uid = loginOn() && await userFrom(req); if (!uid) return json(res, 401, { error: "Please sign in.", code: "login_required" });
+    if (!pay.quotaOn()) return json(res, 200, { payments: false });
+    try { return json(res, 200, await pay.me(uid)); } catch (e) { return json(res, 502, { error: "Could not load your account.", code: "db" }); }
+  }
+  if (url === "/api/checkout" && req.method === "POST") {
+    const uid = loginOn() && await userFrom(req); if (!uid) return json(res, 401, { error: "Please sign in first.", code: "login_required" });
+    if (!pay.paymentsOn()) return json(res, 503, { error: "Payments are not switched on yet.", code: "payments_off" });
+    try { return json(res, 200, await pay.checkout(uid)); } catch (e) { return json(res, 502, { error: "Could not start the payment. Try again.", code: "checkout" }); }
+  }
+  if (url === "/api/payment/verify" && req.method === "POST") {
+    const uid = loginOn() && await userFrom(req); if (!uid) return json(res, 401, { error: "Please sign in first.", code: "login_required" });
+    try { await pay.verify(uid, JSON.parse(await body(req))); return json(res, 200, { ok: true }); }
+    catch (e) { return json(res, 400, { error: "We could not confirm the payment. If money was deducted, it will be added automatically within a few minutes, or contact support.", code: "verify" }); }
+  }
+  if (url === "/api/razorpay-webhook" && req.method === "POST") {
+    try { await pay.webhook(await body(req), req.headers["x-razorpay-signature"]); return json(res, 200, { ok: true }); }
+    catch (e) { return json(res, 400, { error: "rejected" }); }
+  }
   if (req.method === "POST" && url === "/api/improve") {
     const c = cfg();
     if (!c.key && !isLocal(c.base)) return json(res, 503, { error: "AI is not configured. Add LLM_API_KEY to .env and restart the server.", code: "not_configured" });
-    let who = req.socket.remoteAddress;
+    let who = ip(req), uid = null;
     if (loginOn()) {
-      const uid = await userFrom(req);
+      uid = await userFrom(req);
       if (!uid) return json(res, 401, { error: "Please sign in to use AI features.", code: "login_required" });
       who = uid;
     }
@@ -69,27 +109,32 @@ http.createServer(async (req, res) => {
     const mode = PROMPTS[payload.mode] ? payload.mode : "bullets";
     const text = String(payload.text || payload.bullets || "").trim().slice(0, 3000);
     if (text.length < 10) return json(res, 400, { error: "Add some content first.", code: "empty" });
+    // Charge before calling the provider; refund automatically if the provider fails.
+    let kind = null;
+    if (uid && pay.quotaOn()) {
+      try { kind = await pay.consumeScan(uid); } catch (e) { return json(res, 502, { error: "Could not check your scan balance. Try again.", code: "db" }); }
+      if (kind === "none") return json(res, 402, { error: pay.paymentsOn() ? "You have used your free scan. Buy a scan pack to continue." : "You have used your free scans.", code: "payment_required" });
+    }
+    const refund = () => (kind ? pay.refundScan(uid, kind).catch(() => {}) : null);
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
     try {
-      const r = await fetch(c.base + "/chat/completions", {
-        method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + (c.key || "local") },
-        body: JSON.stringify({ model: c.model, temperature: 0.3, max_tokens: 600, messages: [{ role: "user", content: PROMPTS[mode](text, String(payload.jd || "").slice(0, 3000)) }] })
-      });
-      const j = await r.json().catch(() => ({}));
+      const r = await callLLM(c, PROMPTS[mode](text, String(payload.jd || "").slice(0, 3000)), ctl.signal);
       if (!r.ok) {
-        const hint = r.status === 401 || r.status === 403 ? "The provider rejected the API key. Check LLM_API_KEY in .env." : r.status === 404 ? "Model not found. Change LLM_MODEL in .env." : r.status === 429 ? "Provider rate limit reached. Wait and retry." : ((j.error && j.error.message) || j.detail || "Provider error " + r.status);
+        await refund();
+        const msg = r.j && r.j.error && (r.j.error.message || (typeof r.j.error === "string" ? r.j.error : ""));
+        const hint = r.status === 401 || r.status === 403 ? "The provider rejected the API key. Check LLM_API_KEY in .env." : r.status === 404 ? "Model not found. Change LLM_MODEL in .env." : r.status === 429 ? "Provider rate limit reached. Wait and retry." : (msg || (r.j && r.j.detail) || "Provider error " + r.status);
         return json(res, 502, { error: hint, code: "provider_" + r.status });
       }
-      const out = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-      if (!out) return json(res, 502, { error: "The provider returned an empty answer.", code: "empty_answer" });
-      return json(res, 200, { text: out.trim(), mode, model: c.model });
+      if (!r.text) { await refund(); return json(res, 502, { error: "The provider returned an empty answer.", code: "empty_answer" }); }
+      return json(res, 200, { text: r.text.trim(), mode, model: c.model });
     } catch (e) {
+      await refund();
       return json(res, 504, { error: e.name === "AbortError" ? "The AI provider took too long (30s). Try again." : "Could not reach the AI provider. Check your internet and LLM_BASE_URL.", code: "network" });
     } finally { clearTimeout(timer); }
   }
   const name = url === "/" ? "index.html" : url.slice(1);
   if (req.method === "GET" && (STATIC.has(name) || /^vendor\/[\w.-]+\.(js|txt)$/.test(name))) {
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(name)] || "text/plain", "X-Content-Type-Options": "nosniff" });
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(name)] || "text/plain", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "SAMEORIGIN" });
     return fs.createReadStream(path.join(__dirname, name)).pipe(res);
   }
   res.writeHead(404); res.end("Not found");

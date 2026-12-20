@@ -30,7 +30,7 @@
     if (!cfg.supabaseUrl || !window.supabase) return;
     client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
     const { data } = await client.auth.getSession(); session = data.session;
-    client.auth.onAuthStateChange((_e, s) => { session = s; paint(); });
-    paint();
+    client.auth.onAuthStateChange((_e, s) => { session = s; paint(); window.dispatchEvent(new Event("resumeiq-auth")); });
+    paint(); window.dispatchEvent(new Event("resumeiq-auth"));
   }).catch(() => {});
 })();

@@ -19,9 +19,15 @@ If it says `AI disabled`, the key is empty or the file was not saved. If the pro
 
 Leave `SUPABASE_URL` and `SUPABASE_ANON_KEY` blank in `.env` to run without accounts. To require sign-in for AI features, follow [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) (you create the Supabase project and Google client yourself).
 
+## Payments, deployment, providers
+- Scan credits and Razorpay (test mode first): [docs/PAYMENTS_SETUP.md](docs/PAYMENTS_SETUP.md)
+- Hosting steps (prepared, not deployed): [docs/DEPLOY.md](docs/DEPLOY.md)
+- Claude API and free providers: [docs/API_KEYS.md](docs/API_KEYS.md)
+- Overall plan and who does what: [docs/GO_LIVE_PLAN.md](docs/GO_LIVE_PLAN.md)
+
 ## Test
 
-    node tests/analyzer.test.js
+    npm test        # or: node tests/analyzer.test.js && node tests/payments.test.js
 
 ## Run
 Open `index.html` directly (no AI), or for the optional AI features:

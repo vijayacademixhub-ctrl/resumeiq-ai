@@ -169,7 +169,8 @@
     try {
       const r = await fetch("/api/improve", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, window.authHeader ? window.authHeader() : {}), body: JSON.stringify({ mode, text, jd: $("bJd").value }) });
       const j = await r.json();
-      if (!r.ok) throw new Error(j.error || "AI request failed");
+      if (window.billingRefresh) window.billingRefresh();
+      if (!r.ok) throw new Error(j.error || "AI request failed"); // payment_required shows the message; the Buy button is in the top bar
       out.hidden = false;
       out.innerHTML = `<p class="small muted">AI suggestion - check every fact before using it.</p><pre>${esc(j.text)}</pre><div class="builder-actions"><button type="button" class="btn btn-primary btn-sm" data-use>Use this</button><button type="button" class="btn btn-ghost btn-sm" data-dismiss>Dismiss</button></div>`;
       out.dataset.text = j.text;

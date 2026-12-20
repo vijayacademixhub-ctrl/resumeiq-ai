@@ -1,6 +1,6 @@
 # ResumeIQ go-live plan (students, Jain University pilot)
 
-Status: **plan only. Nothing in this document has been built.** Login and payments start after the owner approves this list.
+Status (updated): built and tested against fake servers only: Google login (section 3), scan credits and Razorpay test-mode payments (section 4), Claude API provider option (section 6), UI wording (section 7), deploy files (section 2: `Dockerfile`, `render.yaml`, `docs/DEPLOY.md`). **Not done:** every [YOU] item, real-provider testing, the full legal pages, and deployment.
 
 Legend: **[YOU]** needs the owner personally (sign-up, KYC, payment, keys, permissions). **[BUILD]** code work for Claude. **[VERIFY]** facts that change; confirm on the provider's page or with a professional before relying on them.
 

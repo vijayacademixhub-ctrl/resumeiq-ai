@@ -1,0 +1,8 @@
+{
+  "name": "resumeiq",
+  "version": "7.3.0",
+  "private": true,
+  "description": "ATS-friendly resume builder and resume-vs-job-description checker",
+  "scripts": { "start": "node server.js", "test": "node tests/analyzer.test.js && node tests/payments.test.js" },
+  "engines": { "node": ">=18" }
+}

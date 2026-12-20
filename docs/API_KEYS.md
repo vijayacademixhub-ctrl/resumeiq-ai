@@ -22,6 +22,7 @@ Only `server.js` reads `.env`; the key is never sent to the browser. To switch p
 | OpenRouter | openrouter.ai, Keys | `https://openrouter.ai/api/v1` | a model ending in `:free` | Free models have low daily request caps; availability varies |
 | Mistral (La Plateforme) | console.mistral.ai, API Keys | `https://api.mistral.ai/v1` | `mistral-small-latest` | Free experimental tier with strict rate limits |
 | Cerebras | cloud.cerebras.ai, API Keys | `https://api.cerebras.ai/v1` | `llama3.1-8b` | Free tier with token/day caps |
+| **Claude API (Anthropic)** | console.anthropic.com, API Keys (needs billing set up; paid, per use) | set `LLM_PROVIDER=anthropic`; `LLM_BASE_URL=https://api.anthropic.com/v1` | `claude-haiku-5-5` (a small, cheap model; confirm the current id in their docs) | No free tier to rely on; pay per token. Use for real student data |
 | Ollama (fully local) | Install from ollama.com, `ollama pull llama3.2` | `http://localhost:11434/v1` | `llama3.2` | No key, no cloud, no quota; limited by your hardware |
 
 Example `.env` for Groq (use your own key):
@@ -45,3 +46,13 @@ For Ollama leave `LLM_API_KEY` empty; `server.js` skips the key check for `local
 - `404` or model-not-found: change `LLM_MODEL` to one your account can use.
 - `429`: rate limit reached; wait or switch provider.
 - Rotate any key that was ever pasted into chat, a commit or a screenshot.
+
+## Claude API: spending limit first
+Before putting a Claude key in a live site, open the Anthropic Console and set a **monthly spend limit** (and low-balance / usage alerts) under its billing and limits settings; the exact menu names change, so follow their current docs. Start with a small limit, watch usage during the pilot, and raise it deliberately. Also keep `FREE_SCANS` low and the per-minute limit in `server.js` so one student cannot run up the bill. Example `.env`:
+
+    LLM_PROVIDER=anthropic
+    LLM_API_KEY=<your key>
+    LLM_BASE_URL=https://api.anthropic.com/v1
+    LLM_MODEL=claude-haiku-5-5
+
+`server.js` talks to Claude's Messages API directly for this setting; all other providers use the OpenAI-style chat format.

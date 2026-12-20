@@ -1,0 +1,25 @@
+# Render Blueprint (prepared, not deployed). Secret values are entered in Render's dashboard (sync: false).
+services:
+  - type: web
+    name: resumeiq
+    runtime: node
+    plan: starter
+    buildCommand: "echo no build step"
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - { key: HOST, value: "0.0.0.0" }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: FREE_SCANS, value: "1" }
+      - { key: PACK_SCANS, value: "5" }
+      - { key: PACK_PRICE_INR, sync: false }
+      - { key: LLM_PROVIDER, sync: false }
+      - { key: LLM_BASE_URL, sync: false }
+      - { key: LLM_MODEL, sync: false }
+      - { key: LLM_API_KEY, sync: false }
+      - { key: SUPABASE_URL, sync: false }
+      - { key: SUPABASE_ANON_KEY, sync: false }
+      - { key: SUPABASE_SERVICE_KEY, sync: false }
+      - { key: RAZORPAY_KEY_ID, sync: false }
+      - { key: RAZORPAY_KEY_SECRET, sync: false }
+      - { key: RAZORPAY_WEBHOOK_SECRET, sync: false }
