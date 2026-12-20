@@ -39,6 +39,7 @@
       </a>
 
       <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <a href="#builder">Builder</a>
         <a href="#features">Features</a>
         <a href="#why">Why ResumeIQ</a>
         <a href="#how">How It Works</a>
@@ -276,7 +277,38 @@
       </div>
     </section>
 
-    <!-- ===== Analyzer ===== -->
+        <!-- ===== Resume Builder ===== -->
+    <section id="builder" class="section container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">Resume Builder</span>
+        <h2 class="section-title">Build an ATS-friendly resume</h2>
+        <p class="section-sub">Single-column layout, standard headings and plain fonts that applicant tracking systems parse reliably. Saved only in your browser.</p>
+      </div>
+      <div class="builder-grid">
+        <div class="card builder-form">
+          <div class="builder-actions no-print">
+            <button id="bSample" class="btn btn-ghost btn-sm" type="button">Load sample</button>
+            <button id="bReset" class="btn btn-ghost btn-sm" type="button">Clear</button>
+          </div>
+          <div id="bForm"></div>
+        </div>
+        <div class="builder-side">
+          <div class="card builder-score no-print">
+            <h3>Live ATS check</h3>
+            <label class="bf-f"><span>Target job description</span><textarea id="bJd" rows="5" placeholder="Paste the job description to score against it"></textarea></label>
+            <div id="bScore"></div>
+            <div class="builder-actions">
+              <button id="bPrint" class="btn btn-primary btn-sm" type="button">Download PDF</button>
+              <button id="bTxt" class="btn btn-ghost btn-sm" type="button">Download .txt</button>
+              <button id="bAnalyze" class="btn btn-ghost btn-sm" type="button">Full analysis</button>
+            </div>
+          </div>
+          <div id="bPreview" class="resume-paper" aria-label="Resume preview"></div>
+        </div>
+      </div>
+    </section>
+
+<!-- ===== Analyzer ===== -->
     <section id="analyze" class="section container">
       <div class="section-head" data-reveal>
         <span class="kicker">Try It Now</span>
@@ -630,5 +662,6 @@
   <script src="report.js"></script>
   <script src="icons.js"></script>
   <script src="app.js"></script>
+  <script src="builder.js"></script>
 </body>
 </html>
