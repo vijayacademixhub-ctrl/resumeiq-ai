@@ -298,8 +298,14 @@
             <label class="bf-f"><span>Target job description</span><textarea id="bJd" rows="5" placeholder="Paste the job description to score against it"></textarea></label>
             <div id="bScore"></div>
             <div class="builder-actions">
+              <label class="bf-f" style="margin:0"><span>Template</span>
+                <select id="bTemplate"><option value="classic">Classic</option><option value="compact">Compact (fits more)</option><option value="modern">Modern (accent headings)</option></select></label>
+              <span id="bPages" class="small muted" aria-live="polite"></span>
+            </div>
+            <div class="builder-actions">
               <button id="bPrint" class="btn btn-primary btn-sm" type="button">Download PDF</button>
               <button id="bTxt" class="btn btn-ghost btn-sm" type="button">Download .txt</button>
+              <button id="bAi" class="btn btn-ghost btn-sm" type="button" hidden title="Needs LLM_API_KEY in .env and node server.js">AI polish bullets</button>
               <button id="bAnalyze" class="btn btn-ghost btn-sm" type="button">Full analysis</button>
             </div>
           </div>

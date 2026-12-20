@@ -735,6 +735,13 @@ body {
 .resume-paper p { margin: 2px 0; }
 .resume-paper p span { float: right; font-size: 10pt; }
 .resume-paper ul { margin: 2px 0 6px 18px; padding: 0; }
+.builder-score select { background: var(--bg-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+.resume-paper.tpl-compact { font-size: 10pt; line-height: 1.25; padding: 20px 24px; }
+.resume-paper.tpl-compact h1 { font-size: 17pt; } .resume-paper.tpl-compact h2 { margin: 8px 0 4px; }
+.resume-paper.tpl-modern h1 { text-align: left; color: #3730A3; }
+.resume-paper.tpl-modern .rc { text-align: left; }
+.resume-paper.tpl-modern h2 { color: #3730A3; border-bottom: 2px solid #3730A3; }
+@page { size: A4; margin: 16mm; }
 @media (max-width: 900px) { .builder-grid, .bf-grid { grid-template-columns: 1fr; } }
 @media print {
   body.print-resume > *:not(main), body.print-resume main > *:not(#builder) { display: none !important; }

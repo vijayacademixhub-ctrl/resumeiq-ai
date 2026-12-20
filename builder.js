@@ -91,6 +91,12 @@
   function refresh(rebuildForm) {
     save();
     $("bPreview").innerHTML = toHtml();
+    $("bPreview").className = "resume-paper tpl-" + (data.tpl || "classic");
+    $("bTemplate").value = data.tpl || "classic";
+    // A4 content height at 96dpi minus 2x18mm margins ~ 1047px; estimate pages from preview height at print width.
+    const pages = Math.max(1, Math.ceil($("bPreview").scrollHeight / 1000));
+    $("bPages").textContent = pages === 1 ? "Fits on 1 page" : "About " + pages + " pages - trim to 1 page for freshers";
+    $("bPages").style.color = pages === 1 ? "var(--success)" : "var(--warning)";
     const jd = $("bJd").value.trim(), txt = toText();
     let h = "";
     if (jd.length >= 40 && txt.length >= 40) {
@@ -113,6 +119,7 @@
     if (add) { data[add].push(JSON.parse(JSON.stringify(EMPTY[add][0]))); refresh(true); }
     if (rm) { const [g, i] = rm.split(":"); data[g].splice(+i, 1); if (!data[g].length) data[g].push(JSON.parse(JSON.stringify(EMPTY[g][0]))); refresh(true); }
   });
+  $("bTemplate").addEventListener("change", e => { data.tpl = e.target.value; refresh(false); });
   $("bJd").addEventListener("input", () => refresh(false));
   $("bSample").addEventListener("click", () => {
     data = { name: "Aarav Sharma", email: "aarav.sharma@example.com", phone: "+91 98765 43210", location: "Bengaluru, Karnataka", links: "linkedin.com/in/aarav-sharma",
@@ -135,6 +142,21 @@
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([toText()], { type: "text/plain" }));
     a.download = (data.name || "resume").replace(/\s+/g, "_") + ".txt"; a.click(); URL.revokeObjectURL(a.href);
+  });
+  // Optional AI polish: only shown when served by server.js with a key configured in .env.
+  fetch("/api/status").then(r => r.ok ? r.json() : null).then(s => { if (s && s.ai) $("bAi").hidden = false; }).catch(() => {});
+  $("bAi").addEventListener("click", async () => {
+    const btn = $("bAi"), all = data.experience.concat(data.projects);
+    const bullets = all.map(x => x.bullets).filter(Boolean).join("\n");
+    if (!bullets.trim()) { alert("Add some bullets first."); return; }
+    btn.disabled = true; btn.textContent = "Working...";
+    try {
+      const r = await fetch("/api/improve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bullets, jd: $("bJd").value }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      if (confirm("Suggested rewrite (review facts before using):\n\n" + j.text + "\n\nCopy to clipboard?")) navigator.clipboard.writeText(j.text);
+    } catch (e) { alert("AI error: " + e.message); }
+    btn.disabled = false; btn.textContent = "AI polish bullets";
   });
   buildForm(); refresh(false);
 })();
