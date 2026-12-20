@@ -259,7 +259,30 @@ const SKILLS = {
   "Requirements Gathering": ["requirements gathering", "requirement analysis"],
   "Presentation Skills": ["presentation skills", "presentations"],
   "Customer Service": ["customer service"],
-  "Critical Thinking": ["critical thinking"]
+  "Critical Thinking": ["critical thinking"],
+
+  // MBA / business analytics (campus placements)
+  "Pivot Tables": ["pivot table", "pivot tables"],
+  "VLOOKUP": ["vlookup", "xlookup", "index match"],
+  "Google Sheets": ["google sheets"],
+  "MIS Reporting": ["mis reporting", "mis reports", "mis"],
+  "KPI Tracking": ["kpi tracking", "kpi dashboard", "kpis"],
+  "Hypothesis Testing": ["hypothesis testing", "t-test", "anova", "chi-square"],
+  "Regression Analysis": ["regression analysis", "linear regression", "regression"],
+  "SPSS": ["spss"],
+  "Survey Design": ["survey design", "questionnaire design", "primary research", "primary data"],
+  "Market Research": ["market research", "market analysis"],
+  "Consumer Insights": ["consumer insights", "customer insights", "consumer behaviour", "consumer behavior"],
+  "Marketing Analytics": ["marketing analytics", "campaign analytics"],
+  "Business Development": ["business development"],
+  "Go-to-Market": ["go-to-market", "go to market", "gtm"],
+  "Pricing Strategy": ["pricing strategy", "pricing analysis"],
+  "Equity Research": ["equity research"],
+  "Investment Banking": ["investment banking", "m&a", "mergers and acquisitions"],
+  "Ratio Analysis": ["ratio analysis", "financial statement analysis"],
+  "Credit Analysis": ["credit analysis", "credit appraisal", "credit risk"],
+  "Process Optimization": ["process optimization", "process optimisation"],
+  "Workforce Analytics": ["people analytics", "hr analytics", "workforce analytics"]
 };
 
 const STOPWORDS = new Set(("a an the and or but if then else for of to in on at by with from as is are was were be been being this that these those it its our your their we you they he she i me my will would can could should may might must do does did not no yes have has had into over under about above below up down out off again further once here there all any both each few more most other some such only own same so than too very just also able role work experience job team company candidate looking strong good great excellent ability years year etc using use used new across within per via including include includes well plus required preferred responsibilities requirements qualifications skills skill knowledge understanding").split(" "));

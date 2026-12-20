@@ -2,6 +2,10 @@
 
 ATS-friendly resume builder and resume-vs-job-description analyzer. Runs in the browser; nothing is stored on a server.
 
+## Test
+
+    node tests/analyzer.test.js
+
 ## Run
 Open `index.html` directly, or for the optional AI features:
 
