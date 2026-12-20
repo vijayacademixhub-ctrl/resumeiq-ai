@@ -157,6 +157,7 @@
   }).catch(() => {});
   $("bForm").addEventListener("click", async e => {
     const btn = e.target.closest(".bf-aibtn"); if (!btn) return;
+    if (window.requireLogin && window.requireLogin()) return; // redirects to Google sign-in when login is enabled
     const mode = btn.dataset.ai, g = btn.dataset.g, i = btn.dataset.i;
     let text;
     if (mode === "summary") {
@@ -166,7 +167,7 @@
     const out = $("bForm").querySelector(`[data-out="${mode === "summary" ? "summary" : g + ":" + i}"]`), label = btn.textContent;
     btn.disabled = true; btn.textContent = "Working...";
     try {
-      const r = await fetch("/api/improve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, text, jd: $("bJd").value }) });
+      const r = await fetch("/api/improve", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, window.authHeader ? window.authHeader() : {}), body: JSON.stringify({ mode, text, jd: $("bJd").value }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "AI request failed");
       out.hidden = false;

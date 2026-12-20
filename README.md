@@ -15,6 +15,10 @@ The server listens on this laptop only (`127.0.0.1`). See [docs/REVIEW.md](docs/
 
 If it says `AI disabled`, the key is empty or the file was not saved. If the provider returns an error (401, 404, 429), see [docs/API_KEYS.md](docs/API_KEYS.md). Never paste your key into chat, code or GitHub.
 
+## Optional: Google login (Supabase)
+
+Leave `SUPABASE_URL` and `SUPABASE_ANON_KEY` blank in `.env` to run without accounts. To require sign-in for AI features, follow [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) (you create the Supabase project and Google client yourself).
+
 ## Test
 
     node tests/analyzer.test.js

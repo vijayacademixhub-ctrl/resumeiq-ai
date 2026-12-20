@@ -43,15 +43,17 @@
         <a href="#features">Features</a>
         <a href="#why">Why ResumeIQ</a>
         <a href="#how">How It Works</a>
-        <a href="#preview">Dashboard</a>
+        <a href="#preview">Sample Report</a>
+        <a href="#faq">FAQ</a>
         <a href="#about">Privacy</a>
       </nav>
 
       <div class="nav-actions">
+        <div id="authBox" class="auth-box" hidden></div>
         <button id="themeToggle" class="icon-btn" aria-label="Toggle dark and light theme" title="Toggle theme">
           <span class="theme-icon" data-icon="moon"></span>
         </button>
-        <a href="#analyze" class="btn btn-primary btn-sm nav-cta">Analyze Resume</a>
+        <a href="#analyze" class="btn btn-primary btn-sm nav-cta">Check Resume</a>
         <button id="navToggle" class="icon-btn nav-burger" aria-label="Open menu" aria-expanded="false">
           <span data-icon="menu"></span>
         </button>
@@ -64,7 +66,7 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy" data-reveal>
-          <span class="eyebrow"><span data-icon="sparkles"></span> AI Resume Intelligence</span>
+          <span class="eyebrow"><span data-icon="sparkles"></span> Resume Builder &amp; ATS Checker</span>
           <h1 class="hero-title">Analyze. Optimize. <span class="gradient-text">Get Noticed.</span></h1>
           <p class="hero-sub">
             Build an ATS-friendly resume in minutes, then score it against any job description.
@@ -73,7 +75,7 @@
           <div class="hero-cta">
             <a href="#builder" class="btn btn-primary">Build My Resume <span data-icon="arrow-right"></span></a>
             <a href="#analyze" class="btn btn-ghost">Analyze Existing Resume</a>
-            <button id="demoBtn" class="btn btn-ghost">View Demo Report</button>
+            <button id="demoBtn" class="btn btn-ghost">See a Sample Report</button>
           </div>
           <ul class="trust-badges" aria-label="Trust and privacy">
             <li><span data-icon="check-circle"></span> Local Analysis</li>
@@ -144,26 +146,26 @@
     <!-- ===== Factual claims (was fake stats) ===== -->
     <section class="claims container" data-reveal aria-label="What ResumeIQ guarantees">
       <div class="claim"><span data-icon="bar-chart"></span><b>Transparent Scoring</b></div>
-      <div class="claim"><span data-icon="lock"></span><b>Private Analysis</b></div>
-      <div class="claim"><span data-icon="key-round"></span><b>No Sign-Up Required</b></div>
+      <div class="claim"><span data-icon="lock"></span><b>Runs in Your Browser</b></div>
+      <div class="claim"><span data-icon="key-round"></span><b>No Sign-Up for Core Tools</b></div>
       <div class="claim"><span data-icon="zap"></span><b>Instant Results</b></div>
-      <div class="claim"><span data-icon="sparkles"></span><b>Explainable Recommendations</b></div>
+      <div class="claim"><span data-icon="sparkles"></span><b>Clear, Plain-English Advice</b></div>
     </section>
 
     <!-- ===== Features ===== -->
     <section id="features" class="section container">
       <div class="section-head" data-reveal>
-        <span class="kicker">Capabilities</span>
-        <h2 class="section-title">Everything you need to beat the bots</h2>
-        <p class="section-sub">Purpose-built analysis that finds the gaps recruiters and ATS systems care about.</p>
+        <span class="kicker">What you get</span>
+        <h2 class="section-title">Everything you need to get shortlisted</h2>
+        <p class="section-sub">Check your resume the way recruiters and applicant tracking systems (ATS) read it, then fix what matters.</p>
       </div>
       <div class="feature-grid">
-        <article class="card feature" data-reveal><span class="feature-icon" data-icon="alert-triangle"></span><h3>Know why recruiters might reject you</h3><p>See exactly which missing skills, weak sections and gaps are working against you for a specific role.</p></article>
+        <article class="card feature" data-reveal><span class="feature-icon" data-icon="alert-triangle"></span><h3>See why a resume might be rejected</h3><p>See exactly which missing skills, weak sections and gaps are working against you for a specific role.</p></article>
         <article class="card feature" data-reveal><span class="feature-icon" data-icon="trending-up"></span><h3>Find the keywords that lift your match rate</h3><p>Discover the high-value terms a job expects — plus the related keywords recruiters scan for.</p></article>
         <article class="card feature" data-reveal><span class="feature-icon" data-icon="search"></span><h3>Close every skill gap before you apply</h3><p>Pinpoint the exact skills a role demands that your resume is missing — ranked by importance.</p></article>
-        <article class="card feature" data-reveal><span class="feature-icon" data-icon="target"></span><h3>Trust a score you can actually explain</h3><p>Your match score is broken into keyword, content and completeness — never a black box.</p></article>
+        <article class="card feature" data-reveal><span class="feature-icon" data-icon="target"></span><h3>A score that shows its working</h3><p>Your match score is broken into keyword, content and completeness — never a black box.</p></article>
         <article class="card feature" data-reveal><span class="feature-icon" data-icon="check-circle"></span><h3>Fix the right things first</h3><p>Get prioritized, plain-English recommendations so you spend effort where it changes the outcome.</p></article>
-        <article class="card feature" data-reveal><span class="feature-icon" data-icon="download"></span><h3>Walk in interview-ready</h3><p>Export a branded PDF report of your score, issues and fixes to act on before you hit submit.</p></article>
+        <article class="card feature" data-reveal><span class="feature-icon" data-icon="download"></span><h3>Download a report to act on</h3><p>Export a branded PDF report of your score, issues and fixes to act on before you hit submit.</p></article>
       </div>
     </section>
 
@@ -211,14 +213,14 @@
     <section id="how" class="section container">
       <div class="section-head" data-reveal>
         <span class="kicker">Workflow</span>
-        <h2 class="section-title">From upload to offer-ready in 5 steps</h2>
+        <h2 class="section-title">How it works: five simple steps</h2>
       </div>
       <ol class="steps">
-        <li class="step card" data-reveal><span class="step-num">1</span><span class="step-ic" data-icon="file-text"></span><h3>Upload Resume</h3><p>Paste or drop a PDF, DOCX or TXT.</p></li>
-        <li class="step card" data-reveal><span class="step-num">2</span><span class="step-ic" data-icon="briefcase"></span><h3>Add Job Description</h3><p>Paste the role you're targeting.</p></li>
-        <li class="step card" data-reveal><span class="step-num">3</span><span class="step-ic" data-icon="brain"></span><h3>Analyze</h3><p>We compare both instantly.</p></li>
-        <li class="step card" data-reveal><span class="step-num">4</span><span class="step-ic" data-icon="check-circle"></span><h3>Improve</h3><p>Apply prioritized fixes.</p></li>
-        <li class="step card" data-reveal><span class="step-num">5</span><span class="step-ic" data-icon="download"></span><h3>Download Report</h3><p>Export and share your PDF.</p></li>
+        <li class="step card" data-reveal><span class="step-num">1</span><span class="step-ic" data-icon="file-text"></span><h3>Add your resume</h3><p>Paste or drop a PDF, DOCX or TXT.</p></li>
+        <li class="step card" data-reveal><span class="step-num">2</span><span class="step-ic" data-icon="briefcase"></span><h3>Add the job description</h3><p>Paste the role you're targeting.</p></li>
+        <li class="step card" data-reveal><span class="step-num">3</span><span class="step-ic" data-icon="brain"></span><h3>Check the match</h3><p>We compare the two in seconds.</p></li>
+        <li class="step card" data-reveal><span class="step-num">4</span><span class="step-ic" data-icon="check-circle"></span><h3>Fix what matters</h3><p>Start with the highest-priority changes.</p></li>
+        <li class="step card" data-reveal><span class="step-num">5</span><span class="step-ic" data-icon="download"></span><h3>Download</h3><p>Save your resume or report as a PDF.</p></li>
       </ol>
     </section>
 
@@ -226,8 +228,8 @@
     <section id="preview" class="section container">
       <div class="section-head" data-reveal>
         <span class="kicker">Dashboard Preview</span>
-        <h2 class="section-title">A clear, premium view of your fit</h2>
-        <p class="section-sub">Hover the panels — here's the kind of insight you'll get the moment you analyze.</p>
+        <h2 class="section-title">A clear view of how well you fit</h2>
+        <p class="section-sub">This is a sample of what your results page shows once you check a resume.</p>
       </div>
       <div class="preview-board glass app-frame" data-reveal>
         <div class="frame-bar">
@@ -265,8 +267,8 @@
         <div class="privacy-head">
           <span class="privacy-shield" data-icon="shield-check"></span>
           <div>
-            <h2 class="section-title">Your resume never leaves your device</h2>
-            <p class="section-sub">All analysis runs locally in your browser. We don't have a server that sees your data.</p>
+            <h2 class="section-title">Your resume stays on your device</h2>
+            <p class="section-sub">Scoring and the builder run in your browser; your resume text is not uploaded for that. If you choose an AI feature, only the text you submit is sent to the AI provider for that request. Read the <a href="PRIVACY.md">privacy notice</a>.</p>
           </div>
         </div>
         <div class="privacy-grid">
@@ -282,8 +284,8 @@
     <section id="builder" class="section container">
       <div class="section-head" data-reveal>
         <span class="eyebrow">Resume Builder</span>
-        <h2 class="section-title">Build an ATS-friendly resume</h2>
-        <p class="section-sub">Single-column layout, standard headings and plain fonts that applicant tracking systems parse reliably. Saved only in your browser.</p>
+        <h2 class="section-title">Build your resume</h2>
+        <p class="section-sub">Fill in each section on the left and watch your resume appear on the right. The layout is single-column with standard headings, which applicant tracking systems read reliably. Your draft is saved only in this browser.</p>
       </div>
       <div class="builder-tabs no-print" role="group" aria-label="Builder view"><button type="button" class="btn btn-ghost btn-sm" data-tab="edit" aria-pressed="true">Edit</button><button type="button" class="btn btn-ghost btn-sm" data-tab="preview" aria-pressed="false">Preview and score</button></div>
       <div class="builder-grid" id="builderGrid" data-view="edit">
@@ -296,8 +298,8 @@
         </div>
         <div class="builder-side">
           <div class="card builder-score no-print">
-            <h3>Live ATS check</h3>
-            <label class="bf-f"><span>Target job description</span><textarea id="bJd" rows="5" placeholder="Paste the job description to score against it"></textarea></label>
+            <h3>Resume check</h3>
+            <label class="bf-f"><span>Target job description</span><textarea id="bJd" rows="5" placeholder="Paste the job description here to see how well your resume matches"></textarea></label>
             <div id="bScore"></div>
             <div class="builder-actions">
               <label class="bf-f" style="margin:0"><span>Template</span>
@@ -319,8 +321,8 @@
     <section id="analyze" class="section container">
       <div class="section-head" data-reveal>
         <span class="kicker">Try It Now</span>
-        <h2 class="section-title">Analyze your resume</h2>
-        <p class="section-sub">Paste text or drop a <b>PDF, DOCX or TXT</b>. No account needed.</p>
+        <h2 class="section-title">Check your resume against a job</h2>
+        <p class="section-sub">Paste text or drop a <b>PDF, DOCX or TXT</b>. No account needed for this check.</p>
       </div>
 
       <div class="trust-strip" data-reveal>
@@ -350,7 +352,7 @@
                 <button type="button" class="dz-clear" aria-label="Remove file" data-icon="x"></button>
               </div>
             </div>
-            <textarea id="resumeInput" class="text-area" placeholder="…or paste your full resume text here" spellcheck="false" aria-label="Resume text"></textarea>
+            <textarea id="resumeInput" class="text-area" placeholder="…or paste your full resume text here (name, skills, experience, education)" spellcheck="false" aria-label="Resume text"></textarea>
           </div>
 
           <!-- JD -->
@@ -375,8 +377,8 @@
         </div>
 
         <div class="cta-row">
-          <button id="analyzeBtn" class="btn btn-primary"><span data-icon="brain"></span> Analyze Resume</button>
-          <button id="exampleBtn" class="btn btn-ghost">Load Example</button>
+          <button id="analyzeBtn" class="btn btn-primary"><span data-icon="brain"></span> Check My Resume</button>
+          <button id="exampleBtn" class="btn btn-ghost">Use Sample Text</button>
           <button id="clearBtn" class="btn btn-ghost">Clear</button>
         </div>
         <p id="errorMsg" class="error-msg" role="alert" hidden></p>
@@ -403,11 +405,11 @@
       <!-- Empty state -->
       <div class="empty-state card" id="emptyState" data-reveal>
         <span class="empty-illu" data-icon="file-text"></span>
-        <h3>Ready to Analyze Your Resume?</h3>
+        <h3>Ready to check your resume?</h3>
         <p class="muted">Paste your resume and a job description to uncover skill gaps and improvement opportunities. Everything runs privately in your browser.</p>
         <div class="empty-cta">
-          <button id="emptyExample" class="btn btn-ghost">Load Example</button>
-          <button id="emptyAnalyze" class="btn btn-primary"><span data-icon="brain"></span> Analyze Resume</button>
+          <button id="emptyExample" class="btn btn-ghost">Use Sample Text</button>
+          <button id="emptyAnalyze" class="btn btn-primary"><span data-icon="brain"></span> Check My Resume</button>
         </div>
       </div>
     </section>
@@ -464,7 +466,7 @@
 
       <!-- Executive summary (immediately below score) -->
       <div class="card glass summary-card">
-        <h3><span class="ic-accent" data-icon="sparkles"></span> ResumeIQ Summary</h3>
+        <h3><span class="ic-accent" data-icon="sparkles"></span> Summary</h3>
         <p id="summaryText" class="summary-text"></p>
         <ul id="summaryIssues" class="summary-issues"></ul>
       </div>
@@ -588,7 +590,7 @@
 
       <!-- AI resume rewriter -->
       <div class="card glass" id="rewriteCard">
-        <h3><span class="ic-accent" data-icon="sparkles"></span> AI Resume Rewriter</h3>
+        <h3><span class="ic-accent" data-icon="sparkles"></span> Suggested Rewrites</h3>
         <p class="muted small">Stronger phrasings for weaker bullet points — replace the <b>+X%</b> placeholders with your real numbers.</p>
         <div class="rewrites" id="rewrites"></div>
       </div>
@@ -608,11 +610,26 @@
         </div>
       </div>
     </section>
+      <!-- ===== FAQ ===== -->
+    <section id="faq" class="section container">
+      <div class="section-head" data-reveal>
+        <span class="kicker">FAQ</span>
+        <h2 class="section-title">Common questions</h2>
+      </div>
+      <div class="faq">
+        <details class="card"><summary>What is an ATS?</summary><p>An applicant tracking system is software many companies use to collect and filter resumes. Simple layouts, standard headings and the right keywords help it read your resume correctly.</p></details>
+        <details class="card"><summary>Is my resume stored anywhere?</summary><p>The builder saves your draft only in your own browser. Checking a resume does not upload it. AI features, when available, send just the text you submit to an AI provider for that request. See the privacy notice for details.</p></details>
+        <details class="card"><summary>What does the match score mean?</summary><p>It is an estimate based on keyword overlap, content similarity and resume completeness compared with the job description. It guides your edits; it does not predict what any employer's system will decide.</p></details>
+        <details class="card"><summary>Do I need to sign in?</summary><p>No, not for the builder, the check or the PDF download. Signing in with Google is only needed for AI features when your site has login turned on.</p></details>
+        <details class="card"><summary>Should I add every missing keyword?</summary><p>No. Add only skills and tools you genuinely have. Honest resumes hold up in interviews.</p></details>
+      </div>
+    </section>
+
   </main>
 
   <!-- ===== Sticky mobile CTA ===== -->
   <div class="mobile-cta no-print">
-    <button id="stickyAnalyze" class="btn btn-primary"><span data-icon="brain"></span> Analyze Resume</button>
+    <button id="stickyAnalyze" class="btn btn-primary"><span data-icon="brain"></span> Check My Resume</button>
   </div>
 
   <!-- ===== Footer ===== -->
@@ -631,15 +648,15 @@
           </span>
           <span class="brand-name">Resume<span class="accent">IQ</span></span>
         </a>
-        <p class="muted small">Smarter resume intelligence for better career opportunities. Analyzed locally, never stored.</p>
+        <p class="muted small">Build a clear, ATS-friendly resume and check it against the job you want. Scores are estimates to guide your edits, not a guarantee.</p>
       </div>
       <div class="footer-links">
         <h4>Product</h4>
-        <a href="#features">Features</a><a href="#why">Why ResumeIQ</a><a href="#how">How It Works</a><a href="#preview">Dashboard</a>
+        <a href="#features">Features</a><a href="#why">Why ResumeIQ</a><a href="#how">How It Works</a><a href="#preview">Sample Report</a>
       </div>
       <div class="footer-links">
         <h4>Trust</h4>
-        <a href="#about">Privacy</a><a href="#builder">Resume Builder</a><a href="#analyze">Analyze Resume</a><a href="PRIVACY.md">Privacy notice</a>
+        <a href="#about">Privacy</a><a href="#builder">Resume Builder</a><a href="#analyze">Check Resume</a><a href="PRIVACY.md">Privacy notice</a>
       </div>
       <div class="footer-links">
         <h4>Connect</h4>
@@ -648,7 +665,7 @@
     </div>
     <div class="container footer-bottom">
       <span class="muted small">© 2026 ResumeIQ · Runs entirely in your browser.</span>
-      <span class="muted small">v7.1.0</span>
+      <span class="muted small">v7.2.0</span>
     </div>
   </footer>
 
@@ -657,6 +674,7 @@
   <script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";</script>
   <script src="vendor/mammoth.browser.min.js"></script>
   <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="vendor/supabase.js"></script>
 
   <script src="data.js"></script>
   <script src="roles.js"></script>
@@ -667,6 +685,7 @@
   <script src="report.js"></script>
   <script src="icons.js"></script>
   <script src="app.js"></script>
+  <script src="auth.js"></script>
   <script src="builder.js"></script>
 </body>
 </html>

@@ -20,11 +20,25 @@ const cfg = () => ({
   model: process.env.LLM_MODEL || "meta/llama-3.1-70b-instruct"
 });
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webmanifest": "application/manifest+json", ".md": "text/plain; charset=utf-8" };
-const STATIC = new Set(["index.html", "styles.css", "app.js", "analyzer.js", "career.js", "data.js", "icons.js", "keyword-map.js", "parsers.js", "report.js", "roles.js", "builder.js", "manifest.webmanifest", "PRIVACY.md"]);
+const STATIC = new Set(["index.html", "styles.css", "app.js", "analyzer.js", "career.js", "data.js", "icons.js", "keyword-map.js", "parsers.js", "report.js", "roles.js", "builder.js", "auth.js", "manifest.webmanifest", "PRIVACY.md"]);
 
 function json(res, code, obj) { res.writeHead(code, { "Content-Type": "application/json" }); res.end(JSON.stringify(obj)); }
 function body(req) { return new Promise((ok, no) => { let b = ""; req.on("data", d => { b += d; if (b.length > 50000) { no(new Error("too large")); req.destroy(); } }); req.on("end", () => ok(b)); }); }
 
+const sb = () => ({ url: (process.env.SUPABASE_URL || "").replace(/\/$/, ""), anon: process.env.SUPABASE_ANON_KEY || "" });
+const loginOn = () => !!(sb().url && sb().anon);       // login becomes mandatory for AI only once Supabase is configured
+const tokenCache = new Map();                          // token -> { id, exp }
+async function userFrom(req) {
+  const m = /^Bearer (.+)$/.exec(req.headers.authorization || ""); if (!m) return null;
+  const tok = m[1], hit = tokenCache.get(tok);
+  if (hit && hit.exp > Date.now()) return hit.id;
+  try {
+    const r = await fetch(sb().url + "/auth/v1/user", { headers: { Authorization: "Bearer " + tok, apikey: sb().anon } });
+    if (!r.ok) return null;
+    const u = await r.json(); if (!u || !u.id) return null;
+    tokenCache.set(tok, { id: u.id, exp: Date.now() + 60000 }); return u.id;
+  } catch (e) { return null; }
+}
 const hits = new Map(); // ip -> [timestamps]; tiny per-minute limiter so a shared laptop/LAN cannot burn the free quota
 function limited(ip) {
   const now = Date.now(), arr = (hits.get(ip) || []).filter(t => now - t < 60000);
@@ -37,11 +51,19 @@ const PROMPTS = {
 
 http.createServer(async (req, res) => {
   const url = req.url.split("?")[0];
-  if (req.method === "GET" && url === "/api/status") { const c = cfg(); return json(res, 200, { ai: !!(c.key || isLocal(c.base)), model: c.model, modes: Object.keys(PROMPTS) }); }
+  if (req.method === "GET" && url === "/api/status") { const c = cfg(); return json(res, 200, { ai: !!(c.key || isLocal(c.base)), model: c.model, modes: Object.keys(PROMPTS), loginRequired: loginOn() }); }
+  // Public-by-design values (the Supabase anon key is meant for browsers); still kept in .env, never in the repo.
+  if (req.method === "GET" && url === "/api/config") return json(res, 200, loginOn() ? { supabaseUrl: sb().url, supabaseAnonKey: sb().anon } : {});
   if (req.method === "POST" && url === "/api/improve") {
     const c = cfg();
     if (!c.key && !isLocal(c.base)) return json(res, 503, { error: "AI is not configured. Add LLM_API_KEY to .env and restart the server.", code: "not_configured" });
-    if (limited(req.socket.remoteAddress)) return json(res, 429, { error: "Too many AI requests. Wait a minute and try again.", code: "rate_limited" });
+    let who = req.socket.remoteAddress;
+    if (loginOn()) {
+      const uid = await userFrom(req);
+      if (!uid) return json(res, 401, { error: "Please sign in to use AI features.", code: "login_required" });
+      who = uid;
+    }
+    if (limited(who)) return json(res, 429, { error: "Too many AI requests. Wait a minute and try again.", code: "rate_limited" });
     let payload;
     try { payload = JSON.parse(await body(req)); } catch (e) { return json(res, 400, { error: "Invalid request.", code: "bad_request" }); }
     const mode = PROMPTS[payload.mode] ? payload.mode : "bullets";
