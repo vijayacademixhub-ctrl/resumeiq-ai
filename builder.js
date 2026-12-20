@@ -25,13 +25,13 @@
   function buildForm() {
     let h = '<div class="bf-grid">' + SIMPLE.map(([k, l]) =>
       `<label class="bf-f"><span>${l}</span><input data-k="${k}" value="${esc(data[k])}" autocomplete="off"></label>`).join("") + "</div>";
-    h += `<label class="bf-f"><span>Professional summary (2–3 lines, tailored to the role)</span><textarea data-k="summary" rows="3">${esc(data.summary)}</textarea></label>`;
+    h += `<label class="bf-f"><span>Professional summary (2–3 lines, tailored to the role) <button type="button" class="bf-aibtn" data-ai="summary" hidden>✨ Write with AI</button></span><textarea data-k="summary" rows="3">${esc(data.summary)}</textarea></label><div class="bf-ai-out" data-out="summary" hidden></div>`;
     h += `<label class="bf-f"><span>Skills (comma separated)</span><textarea data-k="skills" rows="2">${esc(data.skills)}</textarea></label>`;
     for (const g of Object.keys(GROUPS)) {
       h += `<h4 class="bf-h">${g[0].toUpperCase() + g.slice(1)}</h4>`;
       data[g].forEach((item, i) => {
         h += `<div class="bf-item"><div class="bf-grid">` + GROUPS[g].map(([k, l, big]) =>
-          big ? `<label class="bf-f bf-wide"><span>${l}</span><textarea data-g="${g}" data-i="${i}" data-k="${k}" rows="3">${esc(item[k])}</textarea></label>`
+          big ? `<label class="bf-f bf-wide"><span>${l} <button type="button" class="bf-aibtn" data-ai="bullets" data-g="${g}" data-i="${i}" hidden>✨ Improve with AI</button></span><textarea data-k="${k}" data-g="${g}" data-i="${i}" rows="3">${esc(item[k])}</textarea></label><div class="bf-ai-out bf-wide" data-out="${g}:${i}" hidden></div>`
               : `<label class="bf-f"><span>${l}</span><input data-g="${g}" data-i="${i}" data-k="${k}" value="${esc(item[k])}"></label>`).join("") +
           `</div><button type="button" class="btn btn-ghost btn-sm" data-rm="${g}:${i}">Remove</button></div>`;
       });
@@ -39,6 +39,12 @@
     }
     h += `<label class="bf-f"><span>Certifications (one per line)</span><textarea data-k="certs" rows="2">${esc(data.certs)}</textarea></label>`;
     $("bForm").innerHTML = h;
+    if (aiOn) $("bForm").querySelectorAll(".bf-aibtn").forEach(x => x.hidden = false);
+  }
+  let aiOn = false;
+  function toast(msg, bad) {
+    const t = document.createElement("div"); t.className = "toast" + (bad ? " bad" : ""); t.setAttribute("role", "status"); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 4200);
   }
 
   function toText() {
@@ -104,7 +110,9 @@
       h += `<div class="bs-score"><b>${r.scores.overall}%</b><span>${esc(r.rating.label)} · ${r.matched.length}/${r.summary.totalCount} JD skills matched</span></div>`;
       if (r.missing.length) h += `<p class="small muted">Missing from your resume: ${r.missing.slice(0, 8).map(m => `<b>${esc(m.skill)}</b>`).join(", ")}. Add only what is genuinely true.</p>`;
     } else h += `<p class="small muted">Paste a job description below to see your match score live.</p>`;
-    h += '<ul class="bs-list">' + hygiene().map(c => `<li class="${c.ok ? "ok" : "no"}">${c.ok ? "✓" : "✗"} ${c.msg}</li>`).join("") + "</ul>";
+    const hy = hygiene(), done = hy.filter(c => c.ok).length;
+    h += `<div class="bs-bar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${hy.length}" aria-label="Resume readiness"><i style="width:${done / hy.length * 100}%"></i></div><p class="small muted">Resume readiness: ${done} of ${hy.length} checks passed</p>`;
+    h += '<ul class="bs-list">' + hy.map(c => `<li class="${c.ok ? "ok" : "no"}">${c.ok ? "✓" : "✗"} ${c.msg}</li>`).join("") + "</ul>";
     $("bScore").innerHTML = h;
     if (rebuildForm) buildForm();
   }
@@ -131,7 +139,7 @@
       certs: "Google Data Analytics Certificate" };
     $("bJd").value = SAMPLE_JD; refresh(true);
   });
-  $("bReset").addEventListener("click", () => { if (confirm("Clear the builder?")) { data = JSON.parse(JSON.stringify(EMPTY)); refresh(true); } });
+  $("bReset").addEventListener("click", () => { if (confirm("Clear everything in the builder? This cannot be undone.")) { data = JSON.parse(JSON.stringify(EMPTY)); refresh(true); } });
   $("bPrint").addEventListener("click", () => { document.body.classList.add("print-resume"); window.print(); setTimeout(() => document.body.classList.remove("print-resume"), 500); });
   $("bAnalyze").addEventListener("click", () => {
     $("resumeInput").value = toText(); $("jdInput").value = $("bJd").value;
@@ -143,20 +151,42 @@
     a.href = URL.createObjectURL(new Blob([toText()], { type: "text/plain" }));
     a.download = (data.name || "resume").replace(/\s+/g, "_") + ".txt"; a.click(); URL.revokeObjectURL(a.href);
   });
-  // Optional AI polish: only shown when served by server.js with a key configured in .env.
-  fetch("/api/status").then(r => r.ok ? r.json() : null).then(s => { if (s && s.ai) $("bAi").hidden = false; }).catch(() => {});
-  $("bAi").addEventListener("click", async () => {
-    const btn = $("bAi"), all = data.experience.concat(data.projects);
-    const bullets = all.map(x => x.bullets).filter(Boolean).join("\n");
-    if (!bullets.trim()) { alert("Add some bullets first."); return; }
+  // Optional AI assist: buttons appear only when server.js reports a configured provider.
+  fetch("/api/status").then(r => r.ok ? r.json() : null).then(s => {
+    if (s && s.ai) { aiOn = true; $("bForm").querySelectorAll(".bf-aibtn").forEach(x => x.hidden = false); }
+  }).catch(() => {});
+  $("bForm").addEventListener("click", async e => {
+    const btn = e.target.closest(".bf-aibtn"); if (!btn) return;
+    const mode = btn.dataset.ai, g = btn.dataset.g, i = btn.dataset.i;
+    let text;
+    if (mode === "summary") {
+      text = ["Skills: " + data.skills].concat(data.education.map(x => [x.degree, x.school].join(" ")), data.experience.map(x => x.role + " " + x.org + ": " + x.bullets), data.projects.map(x => x.name + ": " + x.bullets)).join("\n");
+    } else text = data[g][+i].bullets;
+    if (!text || text.replace(/\W/g, "").length < 10) { toast("Add a little content first, then try again.", true); return; }
+    const out = $("bForm").querySelector(`[data-out="${mode === "summary" ? "summary" : g + ":" + i}"]`), label = btn.textContent;
     btn.disabled = true; btn.textContent = "Working...";
     try {
-      const r = await fetch("/api/improve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bullets, jd: $("bJd").value }) });
+      const r = await fetch("/api/improve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, text, jd: $("bJd").value }) });
       const j = await r.json();
-      if (!r.ok) throw new Error(j.error);
-      if (confirm("Suggested rewrite (review facts before using):\n\n" + j.text + "\n\nCopy to clipboard?")) navigator.clipboard.writeText(j.text);
-    } catch (e) { alert("AI error: " + e.message); }
-    btn.disabled = false; btn.textContent = "AI polish bullets";
+      if (!r.ok) throw new Error(j.error || "AI request failed");
+      out.hidden = false;
+      out.innerHTML = `<p class="small muted">AI suggestion - check every fact before using it.</p><pre>${esc(j.text)}</pre><div class="builder-actions"><button type="button" class="btn btn-primary btn-sm" data-use>Use this</button><button type="button" class="btn btn-ghost btn-sm" data-dismiss>Dismiss</button></div>`;
+      out.dataset.text = j.text;
+    } catch (err) { toast(err.message, true); }
+    btn.disabled = false; btn.textContent = label;
   });
+  $("bForm").addEventListener("click", e => {
+    const out = e.target.closest(".bf-ai-out"); if (!out) return;
+    if (e.target.dataset.dismiss !== undefined) { out.hidden = true; return; }
+    if (e.target.dataset.use === undefined) return;
+    const key = out.dataset.out, txt = out.dataset.text;
+    if (key === "summary") data.summary = txt; else { const [g, i] = key.split(":"); data[g][+i].bullets = txt; }
+    refresh(true); toast("Applied. Review it, then edit freely.");
+  });
+  // Mobile: switch between editing and previewing.
+  document.querySelectorAll("[data-tab]").forEach(t => t.addEventListener("click", () => {
+    $("builderGrid").dataset.view = t.dataset.tab;
+    document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-pressed", String(x === t)));
+  }));
   buildForm(); refresh(false);
 })();

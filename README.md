@@ -9,7 +9,9 @@ ATS-friendly resume builder and resume-vs-job-description analyzer. Runs in the 
 3. Double-click `setup.bat`. It creates `.env` from `.env.example` (the key is left empty) and opens it in Notepad.
 4. On the line `LLM_API_KEY=` paste your NVIDIA key right after the `=`, with no quotes or spaces, then save and close. The key stays on your laptop: `.env` is git-ignored.
 5. Double-click `start.bat`. The terminal should say `ResumeIQ on http://localhost:3000 (AI enabled)` and the browser opens.
-6. Test one AI scan: in **Build an ATS-friendly resume** click **Load sample**, then **AI polish bullets**. A suggested rewrite of your bullets appears; you can copy it. Use **Full analysis** to run the match score on the same resume.
+6. Test one AI scan: in **Build an ATS-friendly resume** click **Load sample**, then **Improve with AI** above the bullets box. A suggestion appears under it; click **Use this** to apply it. Use **Full analysis** to score the same resume.
+
+The server listens on this laptop only (`127.0.0.1`). See [docs/REVIEW.md](docs/REVIEW.md) for what changed and what is still open.
 
 If it says `AI disabled`, the key is empty or the file was not saved. If the provider returns an error (401, 404, 429), see [docs/API_KEYS.md](docs/API_KEYS.md). Never paste your key into chat, code or GitHub.
 

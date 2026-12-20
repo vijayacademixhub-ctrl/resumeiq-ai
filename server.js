@@ -25,28 +25,50 @@ const STATIC = new Set(["index.html", "styles.css", "app.js", "analyzer.js", "ca
 function json(res, code, obj) { res.writeHead(code, { "Content-Type": "application/json" }); res.end(JSON.stringify(obj)); }
 function body(req) { return new Promise((ok, no) => { let b = ""; req.on("data", d => { b += d; if (b.length > 50000) { no(new Error("too large")); req.destroy(); } }); req.on("end", () => ok(b)); }); }
 
+const hits = new Map(); // ip -> [timestamps]; tiny per-minute limiter so a shared laptop/LAN cannot burn the free quota
+function limited(ip) {
+  const now = Date.now(), arr = (hits.get(ip) || []).filter(t => now - t < 60000);
+  arr.push(now); hits.set(ip, arr); return arr.length > 12;
+}
+const PROMPTS = {
+  bullets: (t, jd) => `Rewrite these resume bullets to be concise, action-verb led and ATS-friendly. Keep every fact true; do NOT invent numbers, tools or employers. Where a metric is missing, leave a [metric] placeholder. Mirror wording from the job description only where it is truthful. Return one bullet per line, no numbering, no preamble.\n\nJob description:\n${jd}\n\nBullets:\n${t}`,
+  summary: (t, jd) => `Write a 2-3 sentence professional summary (max 60 words) for a student resume using ONLY the facts below. No invented numbers. Tailor to the job description where truthful. Return the summary text only.\n\nJob description:\n${jd}\n\nResume facts:\n${t}`
+};
+
 http.createServer(async (req, res) => {
   const url = req.url.split("?")[0];
-  if (req.method === "GET" && url === "/api/status") return json(res, 200, { ai: !!(cfg().key || isLocal(cfg().base)), model: cfg().model });
+  if (req.method === "GET" && url === "/api/status") { const c = cfg(); return json(res, 200, { ai: !!(c.key || isLocal(c.base)), model: c.model, modes: Object.keys(PROMPTS) }); }
   if (req.method === "POST" && url === "/api/improve") {
     const c = cfg();
-    if (!c.key && !isLocal(c.base)) return json(res, 503, { error: "AI is not configured. Add LLM_API_KEY to .env and restart." });
+    if (!c.key && !isLocal(c.base)) return json(res, 503, { error: "AI is not configured. Add LLM_API_KEY to .env and restart the server.", code: "not_configured" });
+    if (limited(req.socket.remoteAddress)) return json(res, 429, { error: "Too many AI requests. Wait a minute and try again.", code: "rate_limited" });
+    let payload;
+    try { payload = JSON.parse(await body(req)); } catch (e) { return json(res, 400, { error: "Invalid request.", code: "bad_request" }); }
+    const mode = PROMPTS[payload.mode] ? payload.mode : "bullets";
+    const text = String(payload.text || payload.bullets || "").trim().slice(0, 3000);
+    if (text.length < 10) return json(res, 400, { error: "Add some content first.", code: "empty" });
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
     try {
-      const { bullets, jd } = JSON.parse(await body(req));
-      const prompt = `Rewrite these resume bullets to be concise, action-verb led and ATS-friendly. Keep every fact true; do NOT invent numbers or tools. Where a metric is missing, leave a [metric] placeholder. Tailor wording to the job description only where it is truthful. Return one bullet per line, no numbering.\n\nJob description:\n${String(jd || "").slice(0, 3000)}\n\nBullets:\n${String(bullets || "").slice(0, 3000)}`;
       const r = await fetch(c.base + "/chat/completions", {
-        method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (c.key || "local") },
-        body: JSON.stringify({ model: c.model, temperature: 0.3, max_tokens: 700, messages: [{ role: "user", content: prompt }] })
+        method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + (c.key || "local") },
+        body: JSON.stringify({ model: c.model, temperature: 0.3, max_tokens: 600, messages: [{ role: "user", content: PROMPTS[mode](text, String(payload.jd || "").slice(0, 3000)) }] })
       });
-      const j = await r.json();
-      if (!r.ok) return json(res, 502, { error: (j.error && j.error.message) || j.detail || "Provider error " + r.status });
-      return json(res, 200, { text: j.choices[0].message.content.trim() });
-    } catch (e) { return json(res, 400, { error: e.message }); }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const hint = r.status === 401 || r.status === 403 ? "The provider rejected the API key. Check LLM_API_KEY in .env." : r.status === 404 ? "Model not found. Change LLM_MODEL in .env." : r.status === 429 ? "Provider rate limit reached. Wait and retry." : ((j.error && j.error.message) || j.detail || "Provider error " + r.status);
+        return json(res, 502, { error: hint, code: "provider_" + r.status });
+      }
+      const out = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if (!out) return json(res, 502, { error: "The provider returned an empty answer.", code: "empty_answer" });
+      return json(res, 200, { text: out.trim(), mode, model: c.model });
+    } catch (e) {
+      return json(res, 504, { error: e.name === "AbortError" ? "The AI provider took too long (30s). Try again." : "Could not reach the AI provider. Check your internet and LLM_BASE_URL.", code: "network" });
+    } finally { clearTimeout(timer); }
   }
   const name = url === "/" ? "index.html" : url.slice(1);
   if (req.method === "GET" && (STATIC.has(name) || /^vendor\/[\w.-]+\.(js|txt)$/.test(name))) {
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(name)] || "text/plain" });
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(name)] || "text/plain", "X-Content-Type-Options": "nosniff" });
     return fs.createReadStream(path.join(__dirname, name)).pipe(res);
   }
   res.writeHead(404); res.end("Not found");
-}).listen(process.env.PORT || 3000, () => console.log("ResumeIQ on http://localhost:" + (process.env.PORT || 3000) + ((cfg().key || isLocal(cfg().base)) ? " (AI enabled)" : " (AI disabled: no LLM_API_KEY in .env)")));
+}).listen(process.env.PORT || 3000, process.env.HOST || "127.0.0.1", () => console.log("ResumeIQ on http://localhost:" + (process.env.PORT || 3000) + ((cfg().key || isLocal(cfg().base)) ? " (AI enabled, model " + cfg().model + ")" : " (AI disabled: no LLM_API_KEY in .env)")));

@@ -67,11 +67,12 @@
           <span class="eyebrow"><span data-icon="sparkles"></span> AI Resume Intelligence</span>
           <h1 class="hero-title">Analyze. Optimize. <span class="gradient-text">Get Noticed.</span></h1>
           <p class="hero-sub">
-            Compare your resume against any job description to instantly uncover skill gaps,
-            issues, missing keywords, a transparent match score, and the fixes that actually get you shortlisted.
+            Build an ATS-friendly resume in minutes, then score it against any job description.
+            See missing keywords, formatting risks and the fixes that help you get shortlisted this placement season.
           </p>
           <div class="hero-cta">
-            <a href="#analyze" class="btn btn-primary">Analyze Resume <span data-icon="arrow-right"></span></a>
+            <a href="#builder" class="btn btn-primary">Build My Resume <span data-icon="arrow-right"></span></a>
+            <a href="#analyze" class="btn btn-ghost">Analyze Existing Resume</a>
             <button id="demoBtn" class="btn btn-ghost">View Demo Report</button>
           </div>
           <ul class="trust-badges" aria-label="Trust and privacy">
@@ -284,7 +285,8 @@
         <h2 class="section-title">Build an ATS-friendly resume</h2>
         <p class="section-sub">Single-column layout, standard headings and plain fonts that applicant tracking systems parse reliably. Saved only in your browser.</p>
       </div>
-      <div class="builder-grid">
+      <div class="builder-tabs no-print" role="group" aria-label="Builder view"><button type="button" class="btn btn-ghost btn-sm" data-tab="edit" aria-pressed="true">Edit</button><button type="button" class="btn btn-ghost btn-sm" data-tab="preview" aria-pressed="false">Preview and score</button></div>
+      <div class="builder-grid" id="builderGrid" data-view="edit">
         <div class="card builder-form">
           <div class="builder-actions no-print">
             <button id="bSample" class="btn btn-ghost btn-sm" type="button">Load sample</button>
@@ -305,7 +307,6 @@
             <div class="builder-actions">
               <button id="bPrint" class="btn btn-primary btn-sm" type="button">Download PDF</button>
               <button id="bTxt" class="btn btn-ghost btn-sm" type="button">Download .txt</button>
-              <button id="bAi" class="btn btn-ghost btn-sm" type="button" hidden title="Needs LLM_API_KEY in .env and node server.js">AI polish bullets</button>
               <button id="bAnalyze" class="btn btn-ghost btn-sm" type="button">Full analysis</button>
             </div>
           </div>
@@ -647,7 +648,7 @@
     </div>
     <div class="container footer-bottom">
       <span class="muted small">© 2026 ResumeIQ · Runs entirely in your browser.</span>
-      <span class="muted small">v7.0.0</span>
+      <span class="muted small">v7.1.0</span>
     </div>
   </footer>
 
